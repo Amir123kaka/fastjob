@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %} لیست پروژه ها {% endblock title %}
+
+{% block content %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/projects_list.css' %}">
+{% endblock %}
+
+<div class="container">
+    <div class="projects-container">
+
+        <div class="filter-section">
+            <form method="GET" action="" class="filter-form">
+                <div class="search-form">
+                    <input type="text" name="search" placeholder="جستجوی پروژه..." value="{{ search_query }}" class="search-input">
+                    <button type="submit" class="search-btn">جستجو</button>
+                </div>
+                <div class="filters-wrapper">
+                    <select name="category" class="filter-select" onchange="this.form.submit()">
+                        <option value="">همه دسته‌بندی‌ها</option>
+                        {% for category in categories %}
+                        <option value="{{ category.id }}" {% if selected_category == category.id|stringformat:"s" %}selected{% endif %}>
+                            {{ category.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                    <select name="status" class="filter-select" onchange="this.form.submit()">
+                        <option value="">همه وضعیت‌ها</option>
+                        <option value="published" {% if selected_status == 'published' %}selected{% endif %}>انتشار یافته
+                        </option>
+                        <option value="in_progress" {% if selected_status == 'in_progress' %}selected{% endif %}>درحال
+                            انجام</option>
+                        <option value="completed" {% if selected_status == 'completed' %}selected{% endif %}>منقضی شده
+                        </option>
+                        <option value="cancelled" {% if selected_status == 'cancelled' %}selected{% endif %}>لغو شده
+                        </option>
+                    </select>
+                    <div class="price-filter">
+                        <input type="number" name="min_price" placeholder="حداقل قیمت" value="{{ min_price_filter }}"
+                            class="price-input">
+                        <span class="price-sep">تا</span>
+                        <input type="number" name="max_price" placeholder="حداکثر قیمت" value="{{ max_price_filter }}"
+                            class="price-input">
+                        <button type="submit" class="price-apply-btn">اعمال</button>
+                    </div>
+                    <label class="urgent-checkbox">
+                        <input type="checkbox" name="urgent" value="true" {% if urgent_filter == 'true' %}checked{% endif %} onchange="this.form.submit()">
+                        <span>فقط فوری</span>
+                    </label>
+                    <select name="sort" class="filter-select" onchange="this.form.submit()">
+                        <option value="-created_at" {% if selected_sort == '-created_at' %}selected{% endif %}>جدیدترین
+                        </option>
+                        <option value="created_at" {% if selected_sort == 'created_at' %}selected{% endif %}>قدیمی‌ترین
+                        </option>
+                        <option value="-min_price" {% if selected_sort == '-min_price' %}selected{% endif %}>بیشترین قیمت
+                        </option>
+                        <option value="min_price" {% if selected_sort == 'min_price' %}selected{% endif %}>کمترین قیمت
+                        </option>
+                        <option value="-deadline" {% if selected_sort == '-deadline' %}selected{% endif %}>بیشترین مهلت
+                        </option>
+                        <option value="deadline" {% if selected_sort == 'deadline' %}selected{% endif %}>کمترین مهلت
+                        </option>
+                    </select>
+
+                    <a href="{% url 'projects_app:projects_list' %}" class="reset-btn">حذف فیلترها</a>
+                </div>
+            </form>
+        </div>
+
+        <div class="projects_cards">
+            {% for project in projects %}
+            <div class="project-main-card">
+                <h3 class="project-title">{{ project.title }}</h3>
+                <p class="project-short-description">{{ project.description|truncatechars:50 }}</p>
+                <div class="info-tags">
+                    <small class="project-category-tag">{{ project.category }}</small>
+                    <small class="project-status-tag">
+                        {% if project.status == 'draft' %}
+                        پیش نویس شده
+                        {% elif project.status == 'published' %}
+                        انتشار یافته
+                        {% elif project.status == 'in_progress' %}
+                        درحال انجام توسط یک نفر
+                        {% elif project.status == 'completed' %}
+                        منقضی شده
+                        {% elif project.status == 'cancelled' %}
+                        لغو شده
+                        {% else %}
+                        وضعیت ناشناس
+                        {% endif %}
+                    </small>
+                </div>
+                <div class="price-info">
+                    <h5 class="price-from">از {{ project.min_price | intcomma }} تومان</h5>
+                    <h5 class="price-from">تا {{ project.max_price | intcomma }} تومان</h5>
+                </div>
+                <p class="project-deadline">مهلت انجام {{ project.deadline }} روز</p>
+                {% if project.is_urgent %}
+                <span class="urgent-tag">فوری</span>
+                {% endif %}
+                <a href="{% url 'projects_app:project_detail' project.id %}" class="project-detail {% if project.status == 'completed' or project.status == 'cancelled' %}project-detail-cancelled{% elif project.status == 'in_progress' %}project-detail-inprogress{% endif %}">
+                    {% if project.status == 'completed' or project.status == 'cancelled' %}
+                        <i class="fa fa-lock"></i>
+                        مشاهده (منقضی شده)
+                    {% elif project.status == 'in_progress' %}
+                        <i class="fa fa-spinner"></i>
+                        مشاهده (در حال انجام)
+                    {% else %}
+                        دیدن جزئیات بیشتر
+                    {% endif %}
+                </a>
+            </div>
+            {% empty %}
+            <div class="empty-state">
+                <p>هیچ پروژه‌ای با این مشخصات یافت نشد</p>
+                <a href="{% url 'projects_app:projects_list' %}" class="reset-btn">مشاهده همه پروژه‌ها</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+{% endblock content %}

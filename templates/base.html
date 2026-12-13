@@ -1,0 +1,163 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %} {% endblock title %}</title>
+    <link rel="stylesheet" href="{% static 'fontawesome/css/all.min.css' %}">
+    {% block extra_css %}{% endblock %}
+
+    <style>
+        @font-face {
+            font-family: 'FastJobVazir';
+            src: url('../fonts/vazir_font/Vazir.ttf') format('truetype'),
+                url('../fonts/vazir_font/Vazir.woff') format('woff');
+        }
+
+        * {
+            font-family: 'FastJobVazir';
+            padding: 0;
+            margin: 0;
+            box-sizing: border-box;
+        }
+
+        .messages-container {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            width: 90%;
+            max-width: 500px;
+        }
+
+        .alert {
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            font-family: vazir, Verdana, Geneva, Tahoma, sans-serif;
+            animation: slideDown 0.5s ease-out;
+        }
+
+        .alert-success {
+            background-color: #28a745;
+        }
+
+        .alert-error,
+        .alert-danger {
+            background-color: #dc3545;
+        }
+
+        .alert-warning {
+            background-color: #ffc107;
+            color: #333;
+        }
+
+        .alert-info {
+            background-color: #17a2b8;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .close-btn {
+            cursor: pointer;
+            font-size: 20px;
+            margin-right: 10px;
+        }
+
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #0F0B1A;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #7f7ff2;
+            border-radius: 6px;
+            box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.5), 0 0 10px rgba(127, 127, 242, 0.3);
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #8e8eff;
+        }
+    </style>
+</head>
+
+<body>
+    {% include 'includes/navbar.html' %}
+
+    <div class="messages-container">
+        {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <span class="close-btn" onclick="this.parentElement.style.display='none';">&times;</span>
+        </div>
+        {% endfor %}
+        {% endif %}
+    </div>
+
+    {% if form.non_field_errors %}
+    <div class="alert alert-danger">
+        {% for error in form.non_field_errors %}
+        <p>{{ error }}</p>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% block content %}
+    {% endblock content %}
+
+    {% include 'includes/footer.html' %}
+
+    <script>
+        setTimeout(function () {
+            let alerts = document.querySelectorAll('.alert');
+            alerts.forEach(function (alert) {
+                alert.style.display = 'none';
+            });
+        }, 5000);
+
+        function updateNotifBadge() {
+            fetch("{% url 'notifications_app:unread_count' %}")
+                .then(r => r.json())
+                .then(data => {
+                    const badge = document.getElementById('notif-badge');
+                    if (badge) {
+                        if (data.count > 0) {
+                            badge.textContent = data.count > 99 ? '99+' : data.count;
+                            badge.style.display = 'flex';
+                        } else {
+                            badge.style.display = 'none';
+                        }
+                    }
+                })
+                .catch(() => { });
+        }
+
+        updateNotifBadge();
+        setInterval(updateNotifBadge, 30000);
+    </script>
+</body>
+
+</html>

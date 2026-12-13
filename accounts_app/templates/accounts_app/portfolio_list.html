@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}نمونه‌کارهای من{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/portfolio.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="portfolio-wrapper">
+
+        <div class="portfolio-header">
+            <div>
+                <h1>نمونه‌کارهای من</h1>
+                <p class="subtitle">
+                    {{ items_count }} نمونه‌کار
+                    {% if featured_count %} • {{ featured_count }} شاخص{% endif %}
+                </p>
+            </div>
+            <a href="{% url 'accounts_app:portfolio_add' %}" class="btn btn-primary">
+                <i class="fa fa-circle-notch"></i>
+                افزودن نمونه‌کار
+            </a>
+        </div>
+
+        {% if messages %}
+        <div class="messages">
+            {% for msg in messages %}
+            <div class="alert alert-{{ msg.tags }}">{{ msg }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if items %}
+        <div class="portfolio-grid">
+            {% for item in items %}
+            <div class="portfolio-card {% if item.is_featured %}featured{% endif %}">
+                {% if item.is_featured %}
+                <span class="featured-badge">
+                    <i class="fa fa-star"></i>
+                    شاخص
+                </span>
+                {% endif %}
+
+                <div class="card-media">
+                    {% if item.item_type == 'image' and item.file.name %}
+                        <img src="{{ item.file.url }}" alt="{{ item.title }}">
+
+                    {% elif item.item_type == 'video' %}
+                        {% if item.thumbnail.name %}
+                            <img src="{{ item.thumbnail.url }}" alt="{{ item.title }}">
+                        {% elif item.file.name %}
+                            <video preload="metadata" muted playsinline>
+                                <source src="{{ item.file.url }}" type="video/mp4">
+                            </video>
+                        {% else %}
+                            <div class="video-placeholder">
+                                <i class="fa-solid fa-video"></i>
+                                <span>ویدیو</span>
+                            </div>
+                        {% endif %}
+                        <div class="video-overlay">
+                            <i class="fa-solid fa-circle-play"></i>
+                        </div>
+
+                    {% elif item.item_type == 'link' %}
+                        {% if item.thumbnail.name %}
+                            <img src="{{ item.thumbnail.url }}" alt="{{ item.title }}">
+                        {% else %}
+                            <div class="link-placeholder">
+                                <i class="fa-solid fa-link"></i>
+                            </div>
+                        {% endif %}
+
+                    {% else %}
+                        <div class="link-placeholder">
+                            <i class="fa-solid fa-image"></i>
+                        </div>
+                    {% endif %}
+
+                    {% if item.item_type == 'link' and item.external_url %}
+                    <a href="{{ item.external_url }}" target="_blank" class="media-link-overlay" title="مشاهده لینک">
+                        <span class="media-link-hint">
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                            مشاهده پروژه
+                        </span>
+                    </a>
+                    {% endif %}
+                </div>
+
+                <div class="card-body">
+                    <span class="type-badge type-{{ item.item_type }}">
+                        {% if item.item_type == 'image' %}
+                        <i class="fa fa-image"></i> تصویر
+                        {% elif item.item_type == 'video' %}
+                        <i class="fa fa-circle-thin"></i> ویدیو
+                        {% else %}
+                        <i class="fa fa-link"></i> لینک
+                        {% endif %}
+                    </span>
+
+                    <h3>{{ item.title }}</h3>
+
+                    {% if item.description %}
+                    <p class="desc">{{ item.description|truncatechars:100 }}</p>
+                    {% endif %}
+
+                    {% if item.tags_list %}
+                    <div class="tags">
+                        {% for tag in item.tags_list|slice:":4" %}
+                        <span class="tag">{{ tag }}</span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="card-actions">
+                    <a href="{% url 'accounts_app:portfolio_edit' item.id %}" class="action-btn edit" title="ویرایش">
+                        <i class="fa fa-pen"></i>
+                    </a>
+                    <form method="post" action="{% url 'accounts_app:portfolio_toggle_featured' item.id %}"
+                        class="inline-form">
+                        {% csrf_token %}
+                        <button type="submit" class="action-btn star {% if item.is_featured %}active{% endif %}"
+                            title="شاخص">
+                            {% if item.is_featured %}
+                            <i class="fa fa-star"></i>
+                            {% else %}
+                            <i class="fa fa-star"></i>
+                            {% endif %}
+                        </button>
+                    </form>
+                    <form method="post" action="{% url 'accounts_app:portfolio_delete' item.id %}" class="inline-form"
+                        onsubmit="return confirm('مطمئنی می‌خوای «{{ item.title }}» رو حذف کنی؟')">
+                        {% csrf_token %}
+                        <button type="submit" class="action-btn delete" title="حذف">
+                            <i class="fa fa-trash"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fa-solid fa-folder-open"></i>
+            <h3>هنوز نمونه‌کاری اضافه نکردی</h3>
+            <p>نمونه‌کارها شانس پذیرش پیشنهادت رو چند برابر می‌کنن.</p>
+            <a href="{% url 'accounts_app:portfolio_add' %}" class="btn btn-primary">
+                <i class="fa fa-circle-notch"></i>
+                افزودن اولین نمونه‌کار
+            </a>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+{% endblock %}

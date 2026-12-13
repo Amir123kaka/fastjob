@@ -1,0 +1,433 @@
+@font-face {
+    font-family: 'FastJobVazir';
+    src: url('../fonts/vazir_font/Vazir.ttf') format('truetype'),
+        url('../fonts/vazir_font/Vazir.woff') format('woff');
+}
+
+* {
+    font-family: 'FastJobVazir';
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --primary-gradient: linear-gradient(135deg, #5273cd, #674db6);
+    --primary-color: #5242a1;
+    --primary-light: #7F9EF2;
+    --primary-dark: #4A3A95;
+    --secondary-color: #55E9B7;
+    --bg-color: #0F0B1A;
+    --card-bg: rgba(255, 255, 255, 0.05);
+    --card-border: rgba(255, 255, 255, 0.08);
+    --text-primary: #FFFFFF;
+    --text-secondary: rgba(255, 255, 255, 0.6);
+    --text-muted: rgba(255, 255, 255, 0.35);
+    --input-bg: rgba(255, 255, 255, 0.06);
+    --input-border: rgba(255, 255, 255, 0.1);
+    --input-focus: #A88CFA;
+    --shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8);
+    --radius: 20px;
+    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+ul {
+    list-style: none;
+}
+
+.container {
+    width: 100%;
+    min-height: 100dvh;
+    background: var(--bg-color);
+    padding: 20px;
+    color: white;
+}
+
+.create-wrapper {
+    max-width: 760px;
+    margin: 30px auto;
+    animation: fadeIn 0.4s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.page-header {
+    margin-bottom: 24px;
+    text-align: center;
+}
+
+.page-header h1 {
+    font-size: 1.6rem;
+    background: var(--primary-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+}
+
+.page-header p {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+.create-form {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    padding: 32px;
+    backdrop-filter: blur(10px);
+    box-shadow: var(--shadow);
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+@media (max-width: 600px) {
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .create-form {
+        padding: 20px;
+    }
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+}
+
+.form-group label i {
+    color: var(--primary-light);
+}
+
+.input-wrapper {
+    position: relative;
+}
+
+.form-input {
+    width: 100%;
+    background: var(--input-bg);
+    border: 1px solid var(--input-border);
+    border-radius: 12px;
+    padding: 13px 16px;
+    color: var(--text-primary);
+    font-family: 'FastJobVazir';
+    font-size: 0.95rem;
+    transition: var(--transition);
+    outline: none;
+}
+
+.form-input::placeholder {
+    color: var(--text-muted);
+}
+
+.form-input:focus {
+    border-color: var(--input-focus);
+    background: rgba(168, 140, 250, 0.06);
+    box-shadow: 0 0 0 4px rgba(168, 140, 250, 0.12);
+}
+
+.input-wrapper .form-input {
+    padding-left: 80px;
+}
+
+.input-suffix {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    pointer-events: none;
+}
+
+.form-textarea {
+    resize: vertical;
+    min-height: 140px;
+    line-height: 1.9;
+}
+
+select.form-input {
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='rgba(255,255,255,0.5)' stroke-width='2'%3e%3cpolyline points='6 9 12 15 18 9'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: left 12px center;
+    background-size: 18px;
+    padding-left: 40px;
+}
+
+select.form-input option {
+    background: #1A1527;
+    color: white;
+}
+
+.checkbox-group {
+    margin-top: 8px;
+}
+
+.checkbox-label {
+    display: flex !important;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    padding: 14px 18px;
+    background: rgba(255, 193, 7, 0.05);
+    border: 1px solid rgba(255, 193, 7, 0.15);
+    border-radius: 12px;
+    transition: var(--transition);
+}
+
+.checkbox-label:hover {
+    background: rgba(255, 193, 7, 0.08);
+    border-color: rgba(255, 193, 7, 0.3);
+}
+
+.checkbox-label input[type="checkbox"] {
+    display: none;
+}
+
+.checkbox-custom {
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--input-border);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition);
+    flex-shrink: 0;
+}
+
+.checkbox-label input:checked+.checkbox-custom {
+    background: linear-gradient(135deg, #FFC107, #FF9800);
+    border-color: #FFC107;
+}
+
+.checkbox-label input:checked+.checkbox-custom::after {
+    content: '✓';
+    color: white;
+    font-weight: bold;
+    font-size: 0.85rem;
+}
+
+.checkbox-label span:last-child {
+    color: #FFC107;
+    font-weight: 500;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.status-radio-group {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 4px;
+}
+
+@media (max-width: 700px) {
+    .status-radio-group {
+        grid-template-columns: 1fr;
+    }
+}
+
+.status-radio-card {
+    display: flex !important;
+    align-items: flex-start;
+    gap: 0;
+    padding: 16px 18px;
+    background: var(--input-bg);
+    border: 2px solid var(--input-border);
+    border-radius: 14px;
+    cursor: pointer;
+    transition: var(--transition);
+    position: relative;
+    margin: 0 !important;
+}
+
+.status-radio-card:hover {
+    border-color: rgba(168, 140, 250, 0.4);
+    background: rgba(168, 140, 250, 0.04);
+}
+
+.status-radio-card input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.radio-content {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    width: 100%;
+}
+
+.radio-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+    transition: var(--transition);
+}
+
+.radio-text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+}
+
+.radio-text strong {
+    font-size: 0.92rem;
+    color: var(--text-primary);
+    font-weight: 700;
+}
+
+.radio-text small {
+    color: var(--text-muted);
+    font-size: 0.72rem;
+    line-height: 1.6;
+}
+
+.status-card-draft .radio-icon {
+    background: rgba(160, 160, 180, 0.15);
+    color: #B0B0C0;
+}
+
+.status-card-published .radio-icon {
+    background: rgba(85, 233, 183, 0.15);
+    color: #55E9B7;
+}
+
+.status-card-cancelled .radio-icon {
+    background: rgba(255, 107, 138, 0.15);
+    color: #FF6B8A;
+}
+
+.status-card-draft:has(input:checked) {
+    border-color: #B0B0C0;
+    background: rgba(160, 160, 180, 0.06);
+    box-shadow: 0 0 0 4px rgba(176, 176, 192, 0.12);
+}
+
+.status-card-published:has(input:checked) {
+    border-color: #55E9B7;
+    background: rgba(85, 233, 183, 0.06);
+    box-shadow: 0 0 0 4px rgba(85, 233, 183, 0.12);
+}
+
+.status-card-published:has(input:checked) .radio-text strong {
+    color: #55E9B7;
+}
+
+.status-card-cancelled:has(input:checked) {
+    border-color: #FF6B8A;
+    background: rgba(255, 107, 138, 0.06);
+    box-shadow: 0 0 0 4px rgba(255, 107, 138, 0.12);
+}
+
+.status-card-cancelled:has(input:checked) .radio-text strong {
+    color: #FF6B8A;
+}
+
+.status-card-draft:has(input:checked) .radio-text strong {
+    color: #B0B0C0;
+}
+
+.error-text {
+    display: block;
+    color: #FF6B8A;
+    font-size: 0.8rem;
+    margin-top: 6px;
+}
+
+.alert-error {
+    background: rgba(255, 107, 138, 0.1);
+    border: 1px solid rgba(255, 107, 138, 0.3);
+    border-radius: 12px;
+    padding: 12px 16px;
+    color: #FF6B8A;
+    margin-bottom: 20px;
+    font-size: 0.85rem;
+}
+
+.form-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+    margin-top: 12px;
+    padding-top: 24px;
+    border-top: 1px solid var(--card-border);
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 26px;
+    border-radius: 12px;
+    font-family: 'FastJobVazir';
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: var(--transition);
+}
+
+.btn-primary {
+    background: var(--primary-gradient);
+    color: white;
+    box-shadow: 0 8px 20px -6px rgba(127, 158, 242, 0.5);
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 25px -6px rgba(168, 140, 250, 0.6);
+}
+
+.btn-ghost {
+    background: var(--input-bg);
+    border: 1px solid var(--input-border);
+    color: var(--text-secondary);
+}
+
+.btn-ghost:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--text-primary);
+}

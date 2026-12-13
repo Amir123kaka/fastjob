@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}{{ project.title }} | جزئیات پروژه{% endblock title %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/project_detail.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="project-main-card">
+        <div class="project-header">
+            <div class="header-top">
+                <span class="project-category-tag">
+                    <i class="fa fa-bookmark"></i>
+                    {{ project.category|default:"دسته‌بندی نشده" }}
+                </span>
+                <span class="project-status-tag status-{{ project.status }}">
+                    <i class="{{ project.status_info.icon }}"></i>
+                    {{ project.get_status_display }}
+                </span>
+            </div>
+            <h1 class="project-title">{{ project.title }}</h1>
+            <div class="project-meta">
+                <span><i class="bi bi-clock"></i> {{ project.created_at|naturaltime }}</span>
+                {% if project.is_urgent %}
+                <span class="urgent-tag"><i class="bi bi-lightning-fill"></i> فوری</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <p class="project-description">{{ project.description|linebreaksbr }}</p>
+
+        <div class="project-facts">
+            <div class="fact-card">
+                <i class="bi bi-cash-coin"></i>
+                <div>
+                    <span class="fact-label">حداقل بودجه</span>
+                    <span class="fact-value">{{ project.min_price|intcomma }} تومان</span>
+                </div>
+            </div>
+            <div class="fact-card">
+                <i class="bi bi-graph-up-arrow"></i>
+                <div>
+                    <span class="fact-label">حداکثر بودجه</span>
+                    <span class="fact-value">{{ project.max_price|intcomma }} تومان</span>
+                </div>
+            </div>
+            <div class="fact-card">
+                <i class="bi bi-hourglass-split"></i>
+                <div>
+                    <span class="fact-label">مهلت انجام</span>
+                    <span class="fact-value">{{ project.deadline }} روز</span>
+                </div>
+            </div>
+            <div class="fact-card">
+                <i class="bi bi-people"></i>
+                <div>
+                    <span class="fact-label">پیشنهادها</span>
+                    <span class="fact-value">{{ project.proposals_count }} نفر</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="people-row">
+            <div class="person-card">
+                <div class="avatar">{{ project.client.username|first|upper }}</div>
+                <div>
+                    <span class="person-role">کارفرما</span>
+                    <span class="person-name">{{ project.client.get_full_name|default:project.client.username }}</span>
+                </div>
+            </div>
+            {% if project.freelancer %}
+            <div class="person-card freelancer">
+                <div class="avatar">{{ project.freelancer.username|first|upper }}</div>
+                <div>
+                    <span class="person-role">فریلنسر منتخب</span>
+                    <span class="person-name">{{ project.freelancer.get_full_name|default:project.freelancer.username }}</span>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="status-section">
+            <div class="current-status status-{{ project.status }}">
+                <i class="{{ project.status_info.icon }}"></i>
+                <span>{{ project.get_status_display }}</span>
+            </div>
+
+            {% if project.client == request.user or project.freelancer == request.user %}
+            {% if project.allowed_next_statuses %}
+            <div class="status-actions">
+                <span class="actions-label">تغییر وضعیت:</span>
+                {% for status_key, meta in project.allowed_next_statuses %}
+                {% if project.client == request.user or status_key == 'completed' %}
+                <form method="post" action="{% url 'projects_app:change_project_status' project.id status_key %}"
+                    class="inline-form">
+                    {% csrf_token %}
+                    <button type="submit" class="status-btn color-{{ meta.color }}"
+                        onclick="return confirm('وضعیت پروژه به «{{ meta.label }}» تغییر کند؟')">
+                        <i class="{{ meta.icon }}"></i>
+                        {{ meta.label }}
+                    </button>
+                </form>
+                {% endif %}
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% endif %}
+        </div>
+
+        <div class="project-actions">
+
+            {% if project.chat_room %}
+            {% if request.user == project.client or request.user == project.freelancer %}
+            <a href="{% url 'chat_app:chat_room' project.chat_room.id %}" class="btn btn-primary">
+                <i class="fa fa-comments"></i>
+                گفتگو با {{ project.chat_room.other_user.username }}
+                {% if project.chat_room.unread_count_for %}
+                <span class="badge-count">{{ project.chat_room.unread_count_for }}</span>
+                {% endif %}
+            </a>
+            {% endif %}
+            {% endif %}
+
+            {% if project.client == request.user %}
+            <a href="{% url 'projects_app:project_proposals' project.id %}" class="btn btn-primary">
+                <i class="bi bi-list-check"></i>
+                مشاهده پیشنهادها
+                <span class="badge-count">{{ project.proposals_count }}</span>
+            </a>
+
+            {% elif request.user.is_authenticated and project.status == 'published' %}
+            <a href="{% url 'projects_app:submit_proposal' project.id %}" class="btn btn-primary">
+                <i class="bi bi-send"></i>
+                ثبت پیشنهاد روی این پروژه
+            </a>
+
+            {% elif not request.user.is_authenticated and project.status == 'published' %}
+            <a href="{% url 'accounts_app:user_login' %}?next={{ request.path }}" class="btn btn-primary">
+                <i class="bi bi-box-arrow-in-right"></i>
+                برای ثبت پیشنهاد وارد شوید
+            </a>
+            {% endif %}
+
+            {% if project.status == 'completed' or project.status == 'cancelled' %}
+            <div class="project-closed">
+                <i class="bi bi-lock-fill"></i>
+                این پروژه
+                {% if project.status == 'completed' %}تکمیل شده{% else %}لغو شده{% endif %}
+                است
+            </div>
+            {% endif %}
+
+            {% if project.client == request.user and project.status == 'completed' and project.freelancer %}
+            {% if project.review %}
+            <a href="{% url 'accounts_app:edit_review' project.review.id %}" class="btn btn-ghost">
+                <i class="fa-solid fa-star"></i>
+                ویرایش نظر شما
+            </a>
+            {% else %}
+            <a href="{% url 'accounts_app:submit_review' project.id %}" class="btn btn-primary">
+                <i class="fa-solid fa-star"></i>
+                ثبت نظر و امتیاز
+            </a>
+            {% endif %}
+            {% endif %}
+
+            {% if project.freelancer == request.user and project.status == 'in_progress' and not project.settlement %}
+            <a href="{% url 'projects_app:request_settlement' project.id %}" class="btn btn-primary">
+                <i class="bi bi-credit-card"></i> درخواست تسویه و پایان پروژه
+            </a>
+            {% endif %}
+
+            {% if project.settlement %}
+            <div class="settlement-box">
+                <h3 class="settlement-title">
+                    <i class="bi bi-wallet2"></i>
+                    تسویه‌حساب
+                </h3>
+
+                <div class="settlement-amounts">
+                    <div class="settlement-amount-item">
+                        <span class="label">مبلغ نهایی پروژه</span>
+                        <span class="value">{{ project.settlement.amount|intcomma }} تومان</span>
+                    </div>
+                    <div class="settlement-amount-item net">
+                        <span class="label">مبلغی که باید پرداخت شود</span>
+                        <span class="value">{{ project.settlement.net_amount|intcomma }} تومان</span>
+                    </div>
+                </div>
+
+                <div class="settlement-card-info">
+                    <span class="label">شماره کارت فریلنسر:</span>
+                    <span class="card-number">{{ project.settlement.card_number }}</span>
+                    <span class="card-holder">{{ project.settlement.card_holder }}</span>
+                </div>
+
+                <div>
+                    <span class="settlement-status
+            {% if project.settlement.status == 'pending' %}pending
+            {% elif project.settlement.status == 'approved' %}approved
+            {% elif project.settlement.status == 'paid' %}paid
+            {% else %}rejected{% endif %}">
+                        {% if project.settlement.status == 'pending' %}
+                        <i class="bi bi-hourglass-split"></i> در انتظار تأیید کارفرما
+                        {% elif project.settlement.status == 'approved' %}
+                        <i class="bi bi-check2"></i> تأیید شده
+                        {% elif project.settlement.status == 'paid' %}
+                        <i class="bi bi-cash-coin"></i> پرداخت شده
+                        {% else %}
+                        <i class="bi bi-x-circle"></i> رد شده
+                        {% endif %}
+                    </span>
+                </div>
+
+                {% if project.client == request.user and project.settlement.status == 'pending' %}
+                <div class="settlement-actions">
+                    <form method="post" action="{% url 'projects_app:approve_settlement' project.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-primary"
+                            onclick="return confirm('با تأیید تسویه، پروژه تکمیل می‌شود. مطمئنید؟')">
+                            <i class="bi bi-check-circle"></i> تأیید و تکمیل پروژه
+                        </button>
+                    </form>
+                    <form method="post" action="{% url 'projects_app:reject_settlement' project.id %}">
+                        {% csrf_token %}
+                        <input type="text" name="reason" placeholder="دلیل رد (اختیاری)" class="form-input">
+                        <button type="submit" class="btn btn-ghost">
+                            <i class="bi bi-x-circle"></i> رد
+                        </button>
+                    </form>
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+
+        </div>
+
+    </div>
+</div>
+{% endblock content %}

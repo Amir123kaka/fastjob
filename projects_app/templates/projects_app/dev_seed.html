@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}تست سریع{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width:720px;margin:40px auto">
+    <h1>✅ داده‌های تست ساخته شد</h1>
+
+    <div style="background:#f7f9fc;padding:20px;border-radius:12px;margin:20px 0">
+        <h3>کارفرما</h3>
+        <p>نام کاربری: <code>client1</code> — رمز: <code>test1234</code></p>
+        <a href="{% url 'accounts_app:user_login' %}" class="btn btn-primary">ورود به عنوان کارفرما</a>
+    </div>
+
+    <div style="background:#f7f9fc;padding:20px;border-radius:12px;margin:20px 0">
+        <h3>فریلنسر</h3>
+        <p>نام کاربری: <code>free1</code> — رمز: <code>test1234</code></p>
+        <a href="{% url 'accounts_app:user_login' %}" class="btn btn-primary">ورود به عنوان فریلنسر</a>
+    </div>
+
+    <div style="background:#e8f5e9;padding:20px;border-radius:12px;margin:20px 0">
+        <h3>پروژه</h3>
+        <p>شناسه: <strong>{{ project.id }}</strong> — وضعیت: {{ project.get_status_display }}</p>
+        <a href="{% url 'projects_app:project_detail' project.id %}" class="btn btn-primary">
+            رفتن به صفحه‌ی پروژه
+        </a>
+    </div>
+
+    <p style="color:#888;font-size:13px">
+        نکته: این صفحه فقط در حالت DEBUG فعال است. قبل از انتشار حذفش کنید.
+    </p>
+</div>
+{% endblock %}

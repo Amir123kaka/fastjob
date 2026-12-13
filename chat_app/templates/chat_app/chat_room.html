@@ -1,0 +1,262 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}چت با {{ other.username }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/chat.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="chat-room-wrapper">
+
+        <div class="chat-room-header">
+            <a href="{% url 'chat_app:chat_list' %}" class="back-btn">
+                <i class="fa-solid fa-arrow-right"></i>
+            </a>
+            <div class="chat-avatar small">
+                {% if other.profile.avatar %}
+                <img src="{{ other.profile.avatar.url }}" alt="{{ other.username }}">
+                {% else %}
+                <div class="avatar-placeholder">{{ other.username|first|upper }}</div>
+                {% endif %}
+            </div>
+            <div class="chat-header-info">
+                <h3>{{ other.get_full_name|default:other.username }}</h3>
+                {% if room.project %}
+                <a href="{% url 'projects_app:project_detail' room.project.id %}" class="project-link">
+                    <i class="fa-solid fa-briefcase"></i>
+                    {{ room.project.title }}
+                </a>
+                {% else %}
+                <span class="project-link">
+                    <i class="fa-solid fa-comments"></i>
+                    گفتگوی مستقیم
+                </span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="chat-messages" id="chat-messages">
+            {% for msg in messages_list %}
+            <div class="message {% if msg.sender == request.user %}mine{% else %}theirs{% endif %}"
+                data-id="{{ msg.id }}" {% if msg.attachment %}data-attachment-type="{{ msg.attachment_type }}" {% endif %}>
+                <div class="message-bubble">
+
+                    {% if msg.attachment %}
+                    {% if msg.is_image %}
+                    <a href="{{ msg.attachment.url }}" target="_blank" class="msg-media">
+                        <img src="{{ msg.attachment.url }}" alt="{{ msg.attachment_name }}">
+                    </a>
+                    {% elif msg.is_video %}
+                    <video controls class="msg-media">
+                        <source src="{{ msg.attachment.url }}">
+                    </video>
+                    {% else %}
+                    <a href="{{ msg.attachment.url }}" target="_blank" class="msg-file">
+                        <i class="fa-solid fa-file"></i>
+                        {{ msg.attachment_name|default:"دانلود فایل" }}
+                    </a>
+                    {% endif %}
+                    {% endif %}
+
+                    {% if msg.text %}
+                    <p>{{ msg.text|linebreaksbr }}</p>
+                    {% endif %}
+
+                    <span class="message-time">{{ msg.created_at|date:"H:i" }}</span>
+                </div>
+            </div>
+            {% empty %}
+            <div class="chat-empty">
+                <i class="fa-solid fa-comment-dots"></i>
+                <p>شروع گفتگو — اولین پیام رو بفرست.</p>
+            </div>
+            {% endfor %}
+        </div>
+
+        <form class="chat-form" id="chat-form" onsubmit="return false;" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <label for="chat-file-input" class="attach-btn" title="پیوست فایل">
+                <i class="fa-solid fa-paperclip"></i>
+            </label>
+            <input type="file" id="chat-file-input" name="attachment" class="chat-file-input"
+                accept="image/*,video/*,.pdf,.doc,.docx,.zip,.rar,.txt" hidden>
+
+            <div id="file-preview" class="file-preview" style="display:none;">
+                <span id="file-preview-name"></span>
+                <button type="button" id="file-preview-remove">×</button>
+            </div>
+
+            <textarea name="text" class="chat-input" placeholder="پیامت رو بنویس..." rows="1"
+                maxlength="2000"></textarea>
+            <button type="button" class="send-btn" id="send-btn">
+                <i class="fa-solid fa-paper-plane"></i>
+            </button>
+        </form>
+
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const roomId = {{ room.id }};
+        const messagesBox = document.getElementById('chat-messages');
+        const chatForm = document.getElementById('chat-form');
+        const chatInput = chatForm.querySelector('.chat-input');
+        const sendBtn = document.getElementById('send-btn');
+        const csrfToken = chatForm.querySelector('[name=csrfmiddlewaretoken]').value;
+        const fileInput = document.getElementById('chat-file-input');
+        const filePreview = document.getElementById('file-preview');
+        const filePreviewName = document.getElementById('file-preview-name');
+        const filePreviewRemove = document.getElementById('file-preview-remove');
+
+        function escapeHtml(s) {
+            return String(s)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function clearFilePreview() {
+            fileInput.value = '';
+            filePreview.style.display = 'none';
+            filePreviewName.textContent = '';
+        }
+
+        fileInput.addEventListener('change', function () {
+            const f = this.files[0];
+            if (!f) return clearFilePreview();
+
+            if (f.size > 100 * 1024 * 1024) {
+                alert('حجم فایل نباید بیشتر از ۱۰۰ مگابایت باشد.');
+                return clearFilePreview();
+            }
+
+            filePreviewName.textContent = f.name + ' (' + (f.size / 1024 / 1024).toFixed(1) + ' MB)';
+            filePreview.style.display = 'flex';
+        });
+
+        filePreviewRemove.addEventListener('click', clearFilePreview);
+
+        function scrollToBottom(smooth) {
+            messagesBox.scrollTo({
+                top: messagesBox.scrollHeight,
+                behavior: smooth ? 'smooth' : 'auto',
+            });
+        }
+        scrollToBottom();
+
+        function getLastId() {
+            const msgs = messagesBox.querySelectorAll('.message[data-id]');
+            if (!msgs.length) return 0;
+            return parseInt(msgs[msgs.length - 1].getAttribute('data-id'));
+        }
+
+        function buildAttachmentHtml(msg) {
+            if (!msg.attachment_url) return '';
+            const url = escapeHtml(msg.attachment_url);
+            const name = escapeHtml(msg.attachment_name || 'دانلود فایل');
+
+            if (msg.attachment_type === 'image') {
+                return '<a href="' + url + '" target="_blank" class="msg-media">' +
+                    '<img src="' + url + '" alt="' + name + '"></a>';
+            }
+            if (msg.attachment_type === 'video') {
+                return '<video controls class="msg-media"><source src="' + url + '"></video>';
+            }
+            return '<a href="' + url + '" target="_blank" class="msg-file">' +
+                '<i class="fa-solid fa-file"></i> ' + name + '</a>';
+        }
+
+        function appendMessage(msg) {
+            if (messagesBox.querySelector('.message[data-id="' + msg.id + '"]')) return;
+
+            const emptyEl = messagesBox.querySelector('.chat-empty');
+            if (emptyEl) emptyEl.remove();
+
+            const div = document.createElement('div');
+            div.className = 'message ' + (msg.is_mine ? 'mine' : 'theirs');
+            div.setAttribute('data-id', msg.id);
+            if (msg.attachment_type) div.setAttribute('data-attachment-type', msg.attachment_type);
+
+            const textHtml = msg.text
+                ? '<p>' + escapeHtml(msg.text).replace(/\n/g, '<br>') + '</p>'
+                : '';
+
+            div.innerHTML = '<div class="message-bubble">' +
+                buildAttachmentHtml(msg) +
+                textHtml +
+                '<span class="message-time">' + escapeHtml(msg.created_at) + '</span></div>';
+
+            messagesBox.appendChild(div);
+            scrollToBottom(true);
+        }
+
+        async function sendMessage() {
+            const text = chatInput.value.trim();
+            const file = fileInput.files[0];
+
+            if (!text && !file) return;
+
+            const fd = new FormData();
+            fd.append('text', text);
+            if (file) fd.append('attachment', file);
+            fd.append('csrfmiddlewaretoken', csrfToken);
+
+            try {
+                const res = await fetch('/chat/room/' + roomId + '/send/', {
+                    method: 'POST',
+                    body: fd,
+                    headers: { 'X-CSRFToken': csrfToken },
+                });
+                const data = await res.json();
+
+                if (data.ok) {
+                    chatInput.value = '';
+                    chatInput.style.height = 'auto';
+                    clearFilePreview();
+                    appendMessage(data.message);
+                } else {
+                    alert('خطا: ' + (data.error || 'نامشخص'));
+                }
+            } catch (err) {
+                console.error('خطای شبکه:', err);
+                alert('خطا در ارتباط با سرور');
+            }
+        }
+
+        if (sendBtn) {
+            sendBtn.addEventListener('click', function (e) {
+                e.preventDefault();
+                sendMessage();
+            });
+        }
+
+        chatInput.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        chatInput.addEventListener('input', function () {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+        });
+
+        setInterval(async function () {
+            try {
+                const res = await fetch('/chat/room/' + roomId + '/fetch/?last_id=' + getLastId());
+                const data = await res.json();
+                if (data.ok && data.messages.length) {
+                    data.messages.forEach(appendMessage);
+                }
+            } catch (err) { }
+        }, 3000);
+    });
+</script>
+{% endblock %}

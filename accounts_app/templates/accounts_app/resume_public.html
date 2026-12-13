@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}رزومه {{ resume_user.get_full_name|default:resume_user.username }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/resume.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="resume-public-wrapper">
+
+        <div class="resume-hero">
+            <div class="hero-avatar">
+                {% if profile.avatar %}
+                <img src="{{ profile.avatar.url }}" alt="{{ resume_user.username }}">
+                {% else %}
+                <div class="avatar-placeholder">{{ resume_user.username|first|upper }}</div>
+                {% endif %}
+            </div>
+            <div class="hero-info">
+                <h1 style="color: white;">{{ resume_user.get_full_name|default:resume_user.username }}</h1>
+                <p class="username">@{{ resume_user.username }}</p>
+                {% if profile.role %}
+                <span class="role-badge">{{ profile.role.name }}</span>
+                {% endif %}
+                {% if profile.bio %}
+                <p class="hero-bio">{{ profile.bio }}</p>
+                {% endif %}
+
+                {% if links %}
+                <div class="hero-links">
+                    {% for link in links %}
+                    <a href="{{ link.url }}" target="_blank" class="hero-link" title="{{ link.display_name }}">
+                        <i class="{{ link.icon }}"></i>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                {% if is_own %}
+                <a href="{% url 'accounts_app:resume_edit' %}" class="btn btn-primary hero-edit-btn">
+                    <i class="fa-solid fa-pen"></i> ویرایش رزومه
+                </a>
+                {% endif %}
+                <a href="{% url 'accounts_app:portfolio_list' %}" class="btn btn-primary"
+                    style="display:inline-block;padding:10px 18px;background:linear-gradient(135deg,#7F9EF2,#A88CFA);color:white;border-radius:10px;text-decoration:none;">
+                    <i class="fa-solid fa-folder-open"></i>
+                    مدیریت نمونه‌کارها
+                </a>
+            </div>
+        </div>
+
+        {% if profile.skills.all %}
+        <div class="resume-block">
+            <h2 class="block-title">
+                <i class="fa-solid fa-tools"></i>
+                مهارت‌ها
+            </h2>
+            <div class="skills-chips">
+                {% for skill in profile.skills.all %}
+                <span class="skill-chip">{{ skill.name }}</span>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if works %}
+        <div class="resume-block">
+            <h2 class="block-title">
+                <i class="fa-solid fa-briefcase"></i>
+                سابقه کاری
+            </h2>
+            <div class="timeline">
+                {% for work in works %}
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-header">
+                            <h3>{{ work.position }}</h3>
+                            <span class="timeline-date">
+                                {{ work.start_date|date:"Y/m" }}
+                                {% if work.is_current %}— تاکنون
+                                {% elif work.end_date %}— {{ work.end_date|date:"Y/m" }}
+                                {% endif %}
+                            </span>
+                        </div>
+                        <p class="timeline-company">
+                            <i class="fa-solid fa-building"></i>
+                            {{ work.company }}
+                            {% if work.location %}<span class="location">— {{ work.location }}</span>{% endif %}
+                        </p>
+                        {% if work.description %}
+                        <p class="timeline-desc">{{ work.description|linebreaksbr }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if educations %}
+        <div class="resume-block">
+            <h2 class="block-title">
+                <i class="fa-solid fa-graduation-cap"></i>
+                تحصیلات
+            </h2>
+            <div class="timeline">
+                {% for edu in educations %}
+                <div class="timeline-item">
+                    <div class="timeline-dot green"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-header">
+                            <h3>{{ edu.degree }} — {{ edu.field_of_study }}</h3>
+                            <span class="timeline-date">
+                                {{ edu.start_year }}
+                                {% if edu.is_current %}— تاکنون
+                                {% elif edu.end_year %}— {{ edu.end_year }}
+                                {% endif %}
+                            </span>
+                        </div>
+                        <p class="timeline-company">
+                            <i class="fa-solid fa-university"></i>
+                            {{ edu.institution }}
+                        </p>
+                        {% if edu.description %}
+                        <p class="timeline-desc">{{ edu.description|linebreaksbr }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if portfolio_items %}
+        <div class="resume-block">
+            <h2 class="block-title">
+                <i class="fa-solid fa-folder-open"></i>
+                نمونه‌کارها
+            </h2>
+            <div class="mini-portfolio">
+                {% for item in portfolio_items %}
+                <div class="mini-card">
+                    {% if item.thumbnail.name %}
+                    <img src="{{ item.thumbnail.url }}" alt="{{ item.title }}">
+                    {% elif item.file.name and item.item_type == 'image' %}
+                    <img src="{{ item.file.url }}" alt="{{ item.title }}">
+                    {% else %}
+                    <div class="mini-placeholder">
+                        <i class="fa-solid fa-image"></i>
+                    </div>
+                    {% endif %}
+                    <p>{{ item.title }}</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,236 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}{{ profile_user.get_full_name|default:profile_user.username }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/freelancers.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="freelancer-profile-wrapper">
+
+        <div class="profile-hero">
+            <div class="hero-avatar-wrap">
+                {% if profile.avatar %}
+                    <img src="{{ profile.avatar.url }}" alt="{{ profile_user.username }}" class="hero-avatar">
+                {% else %}
+                    <div class="hero-avatar placeholder">{{ profile_user.username|first|upper }}</div>
+                {% endif %}
+                {% if profile.is_identity_verified %}
+                <span class="hero-verified" title="تأیید شده">
+                    <i class="fa-solid fa-check"></i>
+                </span>
+                {% endif %}
+            </div>
+
+            <div class="hero-info">
+                <h1>{{ profile_user.get_full_name|default:profile_user.username }}</h1>
+                <p class="hero-username">@{{ profile_user.username }}</p>
+
+                <div class="hero-tags">
+                    {% if profile.role %}
+                    <span class="role-tag">{{ profile.role.name }}</span>
+                    {% endif %}
+                    <a href="{% url 'accounts_app:freelancer_reviews' profile_user.username %}" class="rating-tag">
+                        <i class="fa-solid fa-star"></i>
+                        {{ profile.rating|floatformat:1 }}
+                        <span class="rating-count">({{ profile_user.received_reviews.count }} نظر)</span>
+                    </a>
+                </div>
+
+                {% if profile.bio %}
+                <p class="hero-bio">{{ profile.bio }}</p>
+                {% endif %}
+
+                {% if links %}
+                <div class="hero-links">
+                    {% for link in links %}
+                    <a href="{{ link.url }}" target="_blank" class="hero-link" title="{{ link.display_name }}">
+                        <i class="{{ link.icon }}"></i>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+
+            {% if not is_own %}
+            <div class="hero-actions">
+                {% if already_invited %}
+                <span class="btn btn-ghost" style="cursor: not-allowed;">
+                    <i class="fa-solid fa-check"></i>
+                    دعوت ارسال شده
+                </span>
+                {% else %}
+                <a href="{% url 'accounts_app:invite_freelancer' profile_user.username %}" class="btn btn-primary">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    دعوت به همکاری
+                </a>
+                {% endif %}
+                <a href="{% url 'chat_app:start_chat' profile_user.username %}" class="btn btn-ghost">
+                    <i class="fa-solid fa-comments"></i>
+                    پیام
+                </a>
+            </div>
+            {% else %}
+            <div class="hero-actions">
+                <a href="{% url 'accounts_app:edit_profile' %}" class="btn btn-primary">
+                    <i class="fa-solid fa-pen"></i>
+                    ویرایش پروفایل
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <i class="fa-solid fa-briefcase"></i>
+                <span class="stat-value">{{ stats.completed_projects }}</span>
+                <span class="stat-label">پروژه تکمیل‌شده</span>
+            </div>
+            <div class="stat-card">
+                <i class="fa-solid fa-spinner"></i>
+                <span class="stat-value">{{ stats.in_progress }}</span>
+                <span class="stat-label">در حال انجام</span>
+            </div>
+            <div class="stat-card">
+                <i class="fa-solid fa-paper-plane"></i>
+                <span class="stat-value">{{ stats.proposals_count }}</span>
+                <span class="stat-label">پیشنهاد ارسالی</span>
+            </div>
+            <div class="stat-card">
+                <i class="fa-solid fa-check-circle"></i>
+                <span class="stat-value">{{ stats.accepted_count }}</span>
+                <span class="stat-label">پیشنهاد پذیرفته</span>
+            </div>
+        </div>
+
+        {% if profile.skills.all %}
+        <div class="profile-block">
+            <h2 class="block-title">
+                <i class="fa-solid fa-tools"></i>
+                مهارت‌ها
+            </h2>
+            <div class="skills-cloud">
+                {% for skill in profile.skills.all %}
+                <span class="skill-badge">{{ skill.name }}</span>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if portfolio_items %}
+        <div class="profile-block">
+            <div class="block-header">
+                <h2 class="block-title">
+                    <i class="fa-solid fa-folder-open"></i>
+                    نمونه‌کارها
+                </h2>
+                <a href="{% url 'accounts_app:public_portfolio' profile_user.username %}" class="block-link">
+                    مشاهده همه
+                    <i class="fa-solid fa-arrow-left"></i>
+                </a>
+            </div>
+            <div class="mini-portfolio">
+                {% for item in portfolio_items %}
+                <div class="mini-card">
+                    {% if item.thumbnail.name %}
+                        <img src="{{ item.thumbnail.url }}" alt="{{ item.title }}">
+                    {% elif item.file.name and item.item_type == 'image' %}
+                        <img src="{{ item.file.url }}" alt="{{ item.title }}">
+                    {% else %}
+                        <div class="mini-placeholder">
+                            <i class="fa-solid fa-image"></i>
+                        </div>
+                    {% endif %}
+                    <p>{{ item.title }}</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if works %}
+        <div class="profile-block">
+            <h2 class="block-title">
+                <i class="fa-solid fa-briefcase"></i>
+                سابقه کاری
+            </h2>
+            <div class="timeline">
+                {% for work in works %}
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-header">
+                            <h3>{{ work.position }}</h3>
+                            <span class="timeline-date">
+                                {{ work.start_date|date:"Y/m" }}
+                                {% if work.is_current %}— تاکنون
+                                {% elif work.end_date %}— {{ work.end_date|date:"Y/m" }}
+                                {% endif %}
+                            </span>
+                        </div>
+                        <p class="timeline-company">
+                            <i class="fa-solid fa-building"></i>
+                            {{ work.company }}
+                            {% if work.location %}<span class="loc">— {{ work.location }}</span>{% endif %}
+                        </p>
+                        {% if work.description %}
+                        <p class="timeline-desc">{{ work.description|linebreaksbr }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if educations %}
+        <div class="profile-block">
+            <h2 class="block-title">
+                <i class="fa-solid fa-graduation-cap"></i>
+                تحصیلات
+            </h2>
+            <div class="timeline">
+                {% for edu in educations %}
+                <div class="timeline-item">
+                    <div class="timeline-dot green"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-header">
+                            <h3>{{ edu.degree }} — {{ edu.field_of_study }}</h3>
+                            <span class="timeline-date">
+                                {{ edu.start_year }}
+                                {% if edu.is_current %}— تاکنون
+                                {% elif edu.end_year %}— {{ edu.end_year }}
+                                {% endif %}
+                            </span>
+                        </div>
+                        <p class="timeline-company">
+                            <i class="fa-solid fa-university"></i>
+                            {{ edu.institution }}
+                        </p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if not is_own %}
+        <div class="cta-block">
+            <div>
+                <h3>آماده‌ی همکاری هستید؟</h3>
+                <p>دعوت‌نامه بفرست و پروژه‌ات رو به این فریلنسر بسپار.</p>
+            </div>
+            <a href="{% url 'accounts_app:invite_freelancer' profile_user.username %}" class="btn btn-primary">
+                <i class="fa-solid fa-paper-plane"></i>
+                دعوت به همکاری
+            </a>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+{% endblock %}

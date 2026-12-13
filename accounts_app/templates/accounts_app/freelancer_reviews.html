@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}نظرات {{ profile_user.username }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/reviews.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="reviews-wrapper">
+
+        <div class="reviews-header">
+            <a href="{% url 'accounts_app:freelancer_profile' profile_user.username %}" class="back-link">
+                <i class="fa-solid fa-arrow-right"></i>
+                بازگشت به پروفایل
+            </a>
+            <h1>نظرات درباره {{ profile_user.get_full_name|default:profile_user.username }}</h1>
+        </div>
+
+        <div class="rating-summary">
+            <div class="rating-big">
+                <span class="rating-number">{{ avg_rating }}</span>
+                <div class="rating-stars-big">
+                    {% for i in "12345" %}
+                    {% if forloop.counter <= avg_rating %} <i class="fa-solid fa-star"></i>
+                        {% else %}
+                        <i class="fa-regular fa-star"></i>
+                        {% endif %}
+                        {% endfor %}
+                </div>
+                <span class="rating-total">{{ total_reviews }} نظر</span>
+            </div>
+
+            <div class="rating-bars">
+                {% for star, count in distribution.items %}
+                <div class="rating-bar-row">
+                    <span class="bar-label">{{ star }} ستاره</span>
+                    <div class="bar-track">
+                        {% if total_reviews %}
+                        <div class="bar-fill" style="width: {% widthratio count total_reviews 100 %}%;"></div>
+                        {% endif %}
+                    </div>
+                    <span class="bar-count">{{ count }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="filters">
+            <a href="?" class="filter-btn {% if not rating_filter %}active{% endif %}">همه</a>
+            {% for star in "54321" %}
+            <a href="?rating={{ star }}" class="filter-btn {% if rating_filter == star %}active{% endif %}">
+                {{ star }} <i class="fa-solid fa-star"></i>
+            </a>
+            {% endfor %}
+        </div>
+
+        {% if reviews %}
+        <div class="reviews-list">
+            {% for review in reviews %}
+            <div class="review-card">
+                <div class="review-header">
+                    <div class="review-avatar">
+                        {% if review.reviewer.profile.avatar %}
+                        <img src="{{ review.reviewer.profile.avatar.url }}" alt="">
+                        {% else %}
+                        <div class="avatar-placeholder">{{ review.reviewer.username|first|upper }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="review-meta">
+                        <h3>{{ review.reviewer.get_full_name|default:review.reviewer.username }}</h3>
+                        <span class="review-date">{{ review.created_at|naturaltime }}</span>
+                    </div>
+                    <div class="review-stars">
+                        {% for i in "12345" %}
+                        {% if forloop.counter <= review.rating %} <i class="fa-solid fa-star"></i>
+                            {% else %}
+                            <i class="fa-regular fa-star"></i>
+                            {% endif %}
+                            {% endfor %}
+                    </div>
+                </div>
+
+                <div class="review-project">
+                    <i class="fa-solid fa-briefcase"></i>
+                    {{ review.project.title }}
+                </div>
+
+                {% if review.comment %}
+                <p class="review-comment">{{ review.comment|linebreaksbr }}</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if page_obj.has_other_pages %}
+        <div class="pagination">
+            {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}{% if rating_filter %}&rating={{ rating_filter }}{% endif %}"
+                class="page-btn">
+                <i class="fa-solid fa-chevron-right"></i>
+            </a>
+            {% endif %}
+
+            {% for num in page_obj.paginator.page_range %}
+            {% if num == page_obj.number %}
+            <span class="page-btn active">{{ num }}</span>
+            {% elif num > page_obj.number|add:"-3" and num < page_obj.number|add:"3" %} <a
+                href="?page={{ num }}{% if rating_filter %}&rating={{ rating_filter }}{% endif %}" class="page-btn">{{
+                num }}</a>
+                {% endif %}
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}{% if rating_filter %}&rating={{ rating_filter }}{% endif %}"
+                    class="page-btn">
+                    <i class="fa-solid fa-chevron-left"></i>
+                </a>
+                {% endif %}
+        </div>
+        {% endif %}
+
+        {% else %}
+        <div class="empty-state">
+            <i class="fa-solid fa-star"></i>
+            <h3>هنوز نظری ثبت نشده</h3>
+            <p>وقتی کارفرماها پروژه‌ها رو تکمیل کنن، نظرها اینجا نمایش داده می‌شن.</p>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+{% endblock %}

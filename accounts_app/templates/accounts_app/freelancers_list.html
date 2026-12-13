@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}فریلنسرها{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/freelancers.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="freelancers-wrapper">
+
+        <div class="page-header">
+            <h1>فریلنسرها</h1>
+            <p>{{ total_count }} فریلنسر پیدا شد</p>
+        </div>
+
+        <form method="get" class="filters-form">
+            <div class="search-row">
+                <input type="text" name="search" value="{{ search_query }}"
+                       placeholder="جستجو بر اساس نام، مهارت یا تخصص..." class="form-input">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa-solid fa-search"></i>
+                    جستجو
+                </button>
+            </div>
+
+            <div class="filter-row">
+                <select name="sort" class="form-input" onchange="this.form.submit()">
+                    <option value="-rating" {% if selected_sort == '-rating' %}selected{% endif %}>بیشترین امتیاز</option>
+                    <option value="-total_projects" {% if selected_sort == '-total_projects' %}selected{% endif %}>بیشترین پروژه</option>
+                    <option value="-created_at" {% if selected_sort == '-created_at' %}selected{% endif %}>جدیدترین</option>
+                </select>
+
+                <select name="min_rating" class="form-input" onchange="this.form.submit()">
+                    <option value="">همه امتیازها</option>
+                    <option value="4" {% if min_rating == '4' %}selected{% endif %}>۴ ستاره به بالا</option>
+                    <option value="3" {% if min_rating == '3' %}selected{% endif %}>۳ ستاره به بالا</option>
+                </select>
+
+                <label class="checkbox-inline">
+                    <input type="checkbox" name="verified" value="true"
+                           {% if verified_filter == 'true' %}checked{% endif %}
+                           onchange="this.form.submit()">
+                    <span>فقط تأیید شده‌ها</span>
+                </label>
+
+                <a href="{% url 'accounts_app:freelancers_list' %}" class="btn btn-ghost">
+                    <i class="fa-solid fa-rotate"></i>
+                    حذف فیلترها
+                </a>
+            </div>
+
+            {% if all_skills %}
+            <div class="skills-filter">
+                <span class="filter-label">مهارت‌ها:</span>
+                {% for skill in all_skills %}
+                <label class="skill-check">
+                    <input type="checkbox" name="skill" value="{{ skill.id }}"
+                           {% if skill.id|stringformat:"s" in selected_skills %}checked{% endif %}
+                           onchange="this.form.submit()">
+                    <span>{{ skill.name }}</span>
+                </label>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </form>
+
+        {% if profiles %}
+        <div class="freelancers-grid">
+            {% for profile in profiles %}
+            <a href="{% url 'accounts_app:freelancer_profile' profile.user.username %}" class="freelancer-card">
+                <div class="card-avatar-wrap">
+                    {% if profile.avatar %}
+                        <img src="{{ profile.avatar.url }}" alt="{{ profile.user.username }}" class="card-avatar">
+                    {% else %}
+                        <div class="card-avatar placeholder">{{ profile.user.username|first|upper }}</div>
+                    {% endif %}
+                    {% if profile.is_identity_verified %}
+                    <span class="verified-badge" title="تأیید شده">
+                        <i class="fa-solid fa-check"></i>
+                    </span>
+                    {% endif %}
+                </div>
+
+                <h3 class="card-name">
+                    {{ profile.user.get_full_name|default:profile.user.username }}
+                </h3>
+                <p class="card-username">@{{ profile.user.username }}</p>
+
+                {% if profile.role %}
+                <span class="role-tag">{{ profile.role.name }}</span>
+                {% endif %}
+
+                {% if profile.bio %}
+                <p class="card-bio">{{ profile.bio|truncatechars:80 }}</p>
+                {% endif %}
+
+                {% if profile.skills.all %}
+                <div class="card-skills">
+                    {% for skill in profile.skills.all|slice:":3" %}
+                    <span class="skill-chip">{{ skill.name }}</span>
+                    {% endfor %}
+                    {% if profile.skills.count > 3 %}
+                    <span class="skill-chip more">+{{ profile.skills.count|add:"-3" }}</span>
+                    {% endif %}
+                </div>
+                {% endif %}
+
+                <div class="card-footer">
+                    <span class="stat">
+                        <i class="fa-solid fa-star"></i>
+                        {{ profile.rating|floatformat:1 }}
+                    </span>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+
+        {% if page_obj.has_other_pages %}
+        <div class="pagination">
+            {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}{% for k, v in request.GET.items %}{% if k != 'page' %}&{{ k }}={{ v }}{% endif %}{% endfor %}" class="page-btn">
+                <i class="fa-solid fa-chevron-right"></i>
+            </a>
+            {% endif %}
+
+            {% for num in page_obj.paginator.page_range %}
+                {% if num == page_obj.number %}
+                    <span class="page-btn active">{{ num }}</span>
+                {% elif num > page_obj.number|add:"-3" and num < page_obj.number|add:"3" %}
+                    <a href="?page={{ num }}{% for k, v in request.GET.items %}{% if k != 'page' %}&{{ k }}={{ v }}{% endif %}{% endfor %}" class="page-btn">{{ num }}</a>
+                {% endif %}
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}{% for k, v in request.GET.items %}{% if k != 'page' %}&{{ k }}={{ v }}{% endif %}{% endfor %}" class="page-btn">
+                <i class="fa-solid fa-chevron-left"></i>
+            </a>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% else %}
+        <div class="empty-state">
+            <i class="fa-solid fa-user-slash"></i>
+            <h3>فریلنسری پیدا نشد</h3>
+            <p>فیلترها رو تغییر بده یا بعداً دوباره سر بزن.</p>
+            <a href="{% url 'accounts_app:freelancers_list' %}" class="btn btn-primary">
+                مشاهده همه
+            </a>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+{% endblock %}

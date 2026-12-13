@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{% if is_edit %}ویرایش نظر{% else %}ثبت نظر{% endif %}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/reviews.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="review-form-wrapper">
+
+        <div class="page-header">
+            <h1>{% if is_edit %}ویرایش نظر{% else %}ثبت نظر{% endif %}</h1>
+            <p>
+                تجربه‌ی خودت رو با
+                <strong>{{ project.freelancer.get_full_name|default:project.freelancer.username }}</strong>
+                به اشتراک بذار
+            </p>
+        </div>
+
+        <form method="post" class="review-form" novalidate>
+            {% csrf_token %}
+
+            <div class="project-info">
+                <i class="fa-solid fa-briefcase"></i>
+                <div>
+                    <span class="label">پروژه</span>
+                    <span class="value">{{ project.title }}</span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="rating-label">{{ form.rating.label }}</label>
+                <div class="rating-selector">
+                    {% for value, label in form.rating.field.choices reversed %}
+                    <label class="rating-star">
+                        <input type="radio" name="rating" value="{{ value }}" {% if form.rating.value|stringformat:"s" == value|stringformat:"s" %}checked{% endif %}>
+                        <i class="fa-solid fa-star"></i>
+                        <span class="rating-num">{{ value }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+                {% if form.rating.errors %}
+                <span class="error-text">{{ form.rating.errors.0 }}</span>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.comment.id_for_label }}">
+                    <i class="fa-solid fa-message"></i>
+                    {{ form.comment.label }}
+                </label>
+                {{ form.comment }}
+                <div class="char-counter"><span id="comment-count">0</span> / 1000</div>
+                {% if form.comment.errors %}
+                <span class="error-text">{{ form.comment.errors.0 }}</span>
+                {% endif %}
+            </div>
+
+            <div class="form-actions">
+                <a href="{% url 'projects_app:project_detail' project.id %}" class="btn btn-ghost">انصراف</a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa-solid fa-check"></i>
+                    {% if is_edit %}ذخیره تغییرات{% else %}ثبت نظر{% endif %}
+                </button>
+            </div>
+        </form>
+
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const comment = document.getElementById('{{ form.comment.id_for_label }}');
+        const counter = document.getElementById('comment-count');
+        if (comment && counter) {
+            const update = () => counter.textContent = comment.value.length;
+            comment.addEventListener('input', update);
+            update();
+        }
+
+        const stars = document.querySelectorAll('.rating-star');
+        const inputs = document.querySelectorAll('input[name="rating"]');
+
+        function updateStars(value) {
+            stars.forEach(s => {
+                const v = parseInt(s.querySelector('input').value);
+                if (v <= value) {
+                    s.classList.add('active');
+                } else {
+                    s.classList.remove('active');
+                }
+            });
+        }
+
+        stars.forEach(star => {
+            star.addEventListener('click', function () {
+                const val = parseInt(this.querySelector('input').value);
+                updateStars(val);
+            });
+            star.addEventListener('mouseenter', function () {
+                const val = parseInt(this.querySelector('input').value);
+                updateStars(val);
+            });
+        });
+
+        const selector = document.querySelector('.rating-selector');
+        if (selector) {
+            selector.addEventListener('mouseleave', function () {
+                const checked = document.querySelector('input[name="rating"]:checked');
+                updateStars(checked ? parseInt(checked.value) : 0);
+            });
+        }
+
+        const initial = document.querySelector('input[name="rating"]:checked');
+        updateStars(initial ? parseInt(initial.value) : 0);
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+.eggs/
+dist/
+build/
+
+# FontAwesome - از CDN استفاده می‌کنیم
+static/fontawesome/
+
+# Virtual Environment
+venv/
+env/
+.venv/
+ENV/
+
+# Django media (فایل‌های آپلودی کاربران)
+/media/
+media/
+
+# Django
+*.log
+db.sqlite3
+db.sqlite3-journal
+/media/
+/staticfiles/
+local_settings.py
+
+# Environment Variables (بسیار مهم!)
+.env
+.env.*
+*.env
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Secrets
+*.pem
+*.key
+secrets.json

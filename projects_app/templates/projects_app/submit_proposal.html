@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}ثبت پیشنهاد برای {{ project.title }}{% endblock title %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/submit_proposal.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="proposal-wrapper">
+
+        <div class="project-header">
+            <div class="header-top">
+                <span class="badge">پروژه</span>
+                <span class="date">{{ project.created_at|naturaltime }}</span>
+            </div>
+            <h1 class="project-title">{{ project.title }}</h1>
+            {% if project.budget %}
+            <div class="project-meta">
+                <span class="meta-item">
+                    <i class="bi bi-cash-stack"></i>
+                    بودجه: {{ project.budget|intcomma }} تومان
+                </span>
+            </div>
+            {% endif %}
+        </div>
+
+        <form method="post" class="proposal-form" novalidate>
+            {% csrf_token %}
+
+            <div class="form-header">
+                <h2>ارسال پیشنهاد</h2>
+                <p>پیشنهاد خود را با دقت ثبت کنید تا شانس پذیرش بیشتری داشته باشید.</p>
+            </div>
+
+            {% if form.non_field_errors %}
+            <div class="alert-error">
+                {% for error in form.non_field_errors %}
+                <p>{{ error }}</p>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="{{ form.proposed_price.id_for_label }}">
+                        <i class="bi bi-currency-exchange"></i>
+                        {{ form.proposed_price.label }}
+                    </label>
+                    <div class="input-wrapper">
+                        {{ form.proposed_price }}
+                        <span class="input-suffix">تومان</span>
+                    </div>
+                    {% if form.proposed_price.errors %}
+                    <span class="error-text">{{ form.proposed_price.errors.0 }}</span>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.estimated_days.id_for_label }}">
+                        <i class="bi bi-clock-history"></i>
+                        {{ form.estimated_days.label }}
+                    </label>
+                    <div class="input-wrapper">
+                        {{ form.estimated_days }}
+                        <span class="input-suffix">روز</span>
+                    </div>
+                    {% if form.estimated_days.errors %}
+                    <span class="error-text">{{ form.estimated_days.errors.0 }}</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.description.id_for_label }}">
+                    <i class="bi bi-chat-left-text"></i>
+                    {{ form.description.label }}
+                </label>
+                {{ form.description }}
+                <div class="char-counter">
+                    <span id="char-count">0</span> / 1000 کاراکتر
+                </div>
+                {% if form.description.errors %}
+                <span class="error-text">{{ form.description.errors.0 }}</span>
+                {% endif %}
+            </div>
+
+            <div class="form-actions">
+                <a href="{% url 'projects_app:project_detail' project.id %}" class="btn btn-ghost">
+                    انصراف
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-send"></i>
+                    ارسال پیشنهاد
+                </button>
+            </div>
+        </form>
+
+    </div>
+</div>
+
+<script>
+    const textarea = document.querySelector('#{{ form.description.id_for_label }}');
+    const counter = document.getElementById('char-count');
+    if (textarea && counter) {
+        const update = () => counter.textContent = textarea.value.length;
+        textarea.addEventListener('input', update);
+        update();
+    }
+</script>
+{% endblock content %}

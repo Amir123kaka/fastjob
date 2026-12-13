@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}درباره ما{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/about.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="about-page">
+
+    <section class="about-hero">
+        <div class="about-glow"></div>
+        <div class="about-hero-content">
+            <span class="about-badge">
+                <i class="fa-solid fa-circle-info"></i>
+                درباره فست‌جاب
+            </span>
+            <h1>
+                بازی بین <span class="gradient-text">استعداد</span> و
+                <span class="gradient-text">فرصت</span>
+            </h1>
+            <p>
+                ما اینجاییم تا فریلنسرهای ماهر ایرانی رو به کارفرماهایی که دنبال
+                تخصص واقعی هستن وصل کنیم. بدون واسطه، بدون دردسر.
+            </p>
+        </div>
+    </section>
+
+    <section class="story-section">
+        <div class="story-grid">
+            <div class="story-text">
+                <h2>داستان ما</h2>
+                <p>
+                    فست‌جاب از یه ایده‌ی ساده شروع شد: چرا پیدا کردن یه فریلنسر
+                    خوب یا یه پروژه‌ی درست باید این‌قدر سخت باشه؟
+                </p>
+                <p>
+                    ما تصمیم گرفتیم یه پلتفرم بسازیم که توش شفافیت، اعتماد و
+                    کیفیت حرف اول رو بزنه. جایی که کارفرما با اطمینان پروژه‌اش
+                    رو بسپاره و فریلنسر بتونه روی مهارتش تمرکز کنه.
+                </p>
+                <p>
+                    امروز فست‌جاب میزبان هزاران فریلنسر و کارفرمای فعالمه و
+                    هر روز داره بزرگ‌تر می‌شه.
+                </p>
+            </div>
+            <div class="story-image">
+                <div class="story-icon">
+                    <i class="fa-solid fa-rocket"></i>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="about-stats">
+        <div class="stats-row">
+            <div class="stat-box">
+                <i class="fa-solid fa-briefcase"></i>
+                <strong>{{ stats.projects|intcomma }}+</strong>
+                <span>پروژه فعال</span>
+            </div>
+            <div class="stat-box">
+                <i class="fa-solid fa-user-tie"></i>
+                <strong>{{ stats.freelancers|intcomma }}+</strong>
+                <span>فریلنسر ماهر</span>
+            </div>
+            <div class="stat-box">
+                <i class="fa-solid fa-check-double"></i>
+                <strong>{{ stats.completed|intcomma }}+</strong>
+                <span>پروژه تکمیل‌شده</span>
+            </div>
+            <div class="stat-box">
+                <i class="fa-solid fa-users"></i>
+                <strong>{{ stats.users|intcomma }}+</strong>
+                <span>کاربر فعال</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="values-section">
+        <div class="section-header center">
+            <h2 class="section-title">ارزش‌های ما</h2>
+            <p class="section-subtitle">چیزهایی که بهشون پایبندیم</p>
+        </div>
+
+        <div class="values-grid">
+            <div class="value-card">
+                <div class="value-icon">
+                    <i class="fa-solid fa-handshake"></i>
+                </div>
+                <h3>اعتماد</h3>
+                <p>شفافیت کامل بین کارفرما و فریلنسر، از اولین پیام تا تحویل نهایی.</p>
+            </div>
+
+            <div class="value-card">
+                <div class="value-icon">
+                    <i class="fa-solid fa-medal"></i>
+                </div>
+                <h3>کیفیت</h3>
+                <p>فقط بهترین‌ها. سیستم امتیازدهی و نظردهی کمک می‌کنه انتخاب مطمئن‌تری داشته باشی.</p>
+            </div>
+
+            <div class="value-card">
+                <div class="value-icon">
+                    <i class="fa-solid fa-bolt"></i>
+                </div>
+                <h3>سرعت</h3>
+                <p>در کمترین زمان پروژه ثبت کن، پیشنهاد بگیر و کار رو شروع کن.</p>
+            </div>
+
+            <div class="value-card">
+                <div class="value-icon">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <h3>امنیت</h3>
+                <p>پرداخت‌های امن و تأیید هویت، تا خیالت راحت باشه.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="team-section">
+        <div class="section-header center">
+            <h2 class="section-title">تیم ما</h2>
+            <p class="section-subtitle">آدم‌هایی که فست‌جاب رو می‌سازن</p>
+        </div>
+
+        <div class="team-grid">
+            <div class="team-card">
+                <div class="team-avatar">
+                    <i class="fa-solid fa-user"></i>
+                </div>
+                <h3>تیم فنی</h3>
+                <p>توسعه‌دهنده‌هایی که پشت صحنه فست‌جاب رو می‌چرخونن</p>
+            </div>
+            <div class="team-card">
+                <div class="team-avatar">
+                    <i class="fa-solid fa-headset"></i>
+                </div>
+                <h3>تیم پشتیبانی</h3>
+                <p>همیشه آماده‌ی پاسخگویی به سؤالات و مشکلات شما</p>
+            </div>
+            <div class="team-card">
+                <div class="team-avatar">
+                    <i class="fa-solid fa-bullhorn"></i>
+                </div>
+                <h3>تیم بازاریابی</h3>
+                <p>کسانی که فست‌جاب رو به گوش همه می‌رسونن</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="about-cta">
+        <div class="cta-glow"></div>
+        <div class="cta-content">
+            <h2>با ما همراه شو</h2>
+            <p>
+                چه فریلنسر باشی، چه کارفرما، فست‌جاب جای توئه.
+            </p>
+            <div class="cta-actions">
+                {% if not request.user.is_authenticated %}
+                <a href="{% url 'accounts_app:user_register' %}" class="btn btn-primary">
+                    <i class="fa-solid fa-rocket"></i>
+                    شروع رایگان
+                </a>
+                {% else %}
+                <a href="{% url 'projects_app:projects_list' %}" class="btn btn-primary">
+                    <i class="fa-solid fa-briefcase"></i>
+                    مشاهده پروژه‌ها
+                </a>
+                {% endif %}
+                <a href="{% url 'home_app:home_view' %}" class="btn btn-ghost">
+                    <i class="fa-solid fa-house"></i>
+                    بازگشت به خانه
+                </a>
+            </div>
+        </div>
+    </section>
+
+</div>
+{% endblock %}

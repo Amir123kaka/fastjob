@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}تماس با ما{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/contact.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="contact-page">
+
+    <section class="contact-hero">
+        <div class="hero-glow"></div>
+        <div class="hero-content">
+            <span class="contact-badge">
+                <i class="fa-solid fa-envelope"></i>
+                تماس با ما
+            </span>
+            <h1>
+                بیا با هم <span class="gradient-text">حرف بزنیم</span>
+            </h1>
+            <p>
+                هر سؤالی، پیشنهادی یا انتقادی داری، خوشحال می‌شیم بشنویم.
+                تیم ما در سریع‌ترین زمان پاسخ می‌ده.
+            </p>
+        </div>
+    </section>
+
+    <section class="contact-info">
+        <div class="info-card">
+            <div class="info-icon">
+                <i class="fa-solid fa-envelope"></i>
+            </div>
+            <h3>ایمیل</h3>
+            <a href="mailto:info@fastjob.com">amirtaharamezanzadeh9@gmail.com</a>
+        </div>
+
+        <div class="info-card">
+            <div class="info-icon">
+                <i class="fa-solid fa-phone"></i>
+            </div>
+            <h3>تلفن</h3>
+            <a href="tel:09331774577" dir="ltr">09331774577</a>
+        </div>
+
+        <div class="info-card">
+            <div class="info-icon">
+                <i class="fa-solid fa-location-dot"></i>
+            </div>
+            <h3>آدرس</h3>
+            <span>مشهد، ایران</span>
+        </div>
+
+        <div class="info-card">
+            <div class="info-icon">
+                <i class="fa-solid fa-clock"></i>
+            </div>
+            <h3>ساعات پاسخگویی</h3>
+            <span>شنبه تا پنجشنبه ۹ - ۱۸</span>
+        </div>
+    </section>
+
+    <section class="contact-form-section">
+        <div class="form-container">
+
+            <div class="form-header">
+                <h2>فرم تماس</h2>
+                <p>پیامت رو بنویس و برامون بفرست</p>
+            </div>
+
+            {% if messages %}
+            <div class="messages">
+                {% for msg in messages %}
+                <div class="alert alert-{{ msg.tags }}">{{ msg }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <form method="post" class="contact-form" novalidate>
+                {% csrf_token %}
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="{{ form.name.id_for_label }}">
+                            <i class="fa-solid fa-user"></i>
+                            {{ form.name.label }}
+                        </label>
+                        {{ form.name }}
+                        {% if form.name.errors %}
+                        <span class="error-text">{{ form.name.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.email.id_for_label }}">
+                            <i class="fa-solid fa-envelope"></i>
+                            {{ form.email.label }}
+                        </label>
+                        {{ form.email }}
+                        {% if form.email.errors %}
+                        <span class="error-text">{{ form.email.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="{{ form.phone.id_for_label }}">
+                            <i class="fa-solid fa-phone"></i>
+                            {{ form.phone.label }}
+                        </label>
+                        {{ form.phone }}
+                        {% if form.phone.errors %}
+                        <span class="error-text">{{ form.phone.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.subject.id_for_label }}">
+                            <i class="fa-solid fa-tag"></i>
+                            {{ form.subject.label }}
+                        </label>
+                        {{ form.subject }}
+                        {% if form.subject.errors %}
+                        <span class="error-text">{{ form.subject.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.message.id_for_label }}">
+                        <i class="fa-solid fa-message"></i>
+                        {{ form.message.label }}
+                    </label>
+                    {{ form.message }}
+                    <div class="char-counter">
+                        <span id="msg-count">0</span> / 2000
+                    </div>
+                    {% if form.message.errors %}
+                    <span class="error-text">{{ form.message.errors.0 }}</span>
+                    {% endif %}
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fa-solid fa-paper-plane"></i>
+                        ارسال پیام
+                    </button>
+                </div>
+            </form>
+
+        </div>
+    </section>
+
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const msg = document.getElementById('{{ form.message.id_for_label }}');
+        const counter = document.getElementById('msg-count');
+        if (msg && counter) {
+            const update = () => counter.textContent = msg.value.length;
+            msg.addEventListener('input', update);
+            update();
+        }
+    });
+</script>
+{% endblock %}

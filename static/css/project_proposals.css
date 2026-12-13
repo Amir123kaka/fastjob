@@ -1,0 +1,410 @@
+@font-face {
+    font-family: 'FastJobVazir';
+    src: url('../fonts/vazir_font/Vazir.ttf') format('truetype'),
+        url('../fonts/vazir_font/Vazir.woff') format('woff');
+}
+
+* {
+    font-family: 'FastJobVazir';
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --primary-gradient: linear-gradient(135deg, #7F9EF2, #A88CFA);
+    --primary-color: #6252B5;
+    --primary-light: #7F9EF2;
+    --primary-dark: #4A3A95;
+    --secondary-color: #55E9B7;
+    --bg-color: #0F0B1A;
+    --card-bg: rgba(255, 255, 255, 0.05);
+    --card-border: rgba(255, 255, 255, 0.08);
+    --text-primary: #FFFFFF;
+    --text-secondary: rgba(255, 255, 255, 0.6);
+    --text-muted: rgba(255, 255, 255, 0.35);
+    --input-bg: rgba(255, 255, 255, 0.06);
+    --input-border: rgba(255, 255, 255, 0.1);
+    --input-focus: #A88CFA;
+    --shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8);
+    --radius: 20px;
+    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.container {
+    width: 100%;
+    min-height: 100dvh;
+    background: var(--bg-color);
+    padding: 20px;
+}
+
+.proposals-wrapper {
+    max-width: 900px;
+    margin: 0 auto;
+    animation: fadeIn 0.4s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.page-header {
+    margin-bottom: 24px;
+}
+
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    margin-bottom: 12px;
+    transition: var(--transition);
+}
+
+.back-link:hover {
+    color: var(--primary-light);
+}
+
+.page-header h1 {
+    font-size: 1.6rem;
+    background: var(--primary-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 6px;
+}
+
+.subtitle {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+.filters {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--card-border);
+}
+
+.filter-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: var(--input-bg);
+    border: 1px solid var(--input-border);
+    border-radius: 50px;
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    transition: var(--transition);
+}
+
+.filter-btn span {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 2px 8px;
+    border-radius: 50px;
+    font-size: 0.75rem;
+}
+
+.filter-btn:hover {
+    color: var(--text-primary);
+    border-color: var(--primary-light);
+}
+
+.filter-btn.active {
+    background: var(--primary-gradient);
+    color: white;
+    border-color: transparent;
+}
+
+.filter-btn.active span {
+    background: rgba(255, 255, 255, 0.25);
+}
+
+.proposals-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.proposal-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    padding: 24px;
+    transition: var(--transition);
+    position: relative;
+    overflow: hidden;
+}
+
+.proposal-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 3px;
+    background: var(--primary-gradient);
+    opacity: 0;
+    transition: var(--transition);
+}
+
+.proposal-card:hover::before {
+    opacity: 1;
+}
+
+.proposal-card:hover {
+    border-color: rgba(168, 140, 250, 0.3);
+    transform: translateY(-2px);
+}
+
+.proposal-card.status-accepted {
+    border-color: rgba(85, 233, 183, 0.3);
+}
+
+.proposal-card.status-accepted::before {
+    background: linear-gradient(90deg, #55E9B7, #4AD1A0);
+    opacity: 1;
+}
+
+.proposal-card.status-rejected {
+    opacity: 0.65;
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--card-border);
+}
+
+.freelancer-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--primary-gradient);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 1.1rem;
+}
+
+.freelancer-info h3 {
+    font-size: 1rem;
+    margin-bottom: 2px;
+}
+
+.freelancer-info .time {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+}
+
+.status-badge {
+    padding: 5px 12px;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.status-badge.status-pending {
+    background: rgba(255, 193, 7, 0.15);
+    color: #FFC107;
+}
+
+.status-badge.status-accepted {
+    background: rgba(85, 233, 183, 0.15);
+    color: #55E9B7;
+}
+
+.status-badge.status-rejected {
+    background: rgba(255, 107, 138, 0.15);
+    color: #FF6B8A;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.stat {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--input-border);
+    border-radius: 12px;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.stat i {
+    color: var(--primary-light);
+    font-size: 1.1rem;
+}
+
+.stat .label {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+}
+
+.stat .value {
+    color: var(--text-primary);
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.description h4 {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+}
+
+.description p {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    line-height: 1.9;
+}
+
+.reject-reason {
+    background: rgba(255, 107, 138, 0.08);
+    border-right: 3px solid #FF6B8A;
+    padding: 10px 14px;
+    border-radius: 8px;
+    margin-top: 14px;
+    color: #FF6B8A;
+    font-size: 0.85rem;
+}
+
+.card-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--card-border);
+    flex-wrap: wrap;
+}
+
+.inline-form {
+    display: flex;
+    gap: 8px;
+    flex: 1;
+    min-width: 200px;
+}
+
+.reason-input {
+    flex: 1;
+    background: var(--input-bg);
+    border: 1px solid var(--input-border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    color: white;
+    font-family: 'FastJobVazir';
+    font-size: 0.85rem;
+    outline: none;
+    transition: var(--transition);
+}
+
+.reason-input:focus {
+    border-color: var(--input-focus);
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-family: 'FastJobVazir';
+    font-size: 0.85rem;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: var(--transition);
+    white-space: nowrap;
+}
+
+.btn-accept {
+    background: linear-gradient(135deg, #55E9B7, #4AD1A0);
+    color: #0F0B1A;
+    box-shadow: 0 6px 16px -4px rgba(85, 233, 183, 0.4);
+}
+
+.btn-accept:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px -4px rgba(85, 233, 183, 0.5);
+}
+
+.btn-reject {
+    background: rgba(255, 107, 138, 0.15);
+    color: #FF6B8A;
+    border: 1px solid rgba(255, 107, 138, 0.3);
+}
+
+.btn-reject:hover {
+    background: rgba(255, 107, 138, 0.25);
+}
+
+.empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-secondary);
+}
+
+.empty-state i {
+    font-size: 3rem;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+    display: block;
+}
+
+.empty-state h3 {
+    font-size: 1.1rem;
+    margin-bottom: 8px;
+    color: var(--text-primary);
+}
+
+.empty-state p {
+    font-size: 0.9rem;
+}
+
+@media (max-width: 600px) {
+    .stats {
+        grid-template-columns: 1fr;
+    }
+
+    .card-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .card-actions {
+        flex-direction: column;
+    }
+
+    .inline-form {
+        min-width: 100%;
+    }
+}

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}دعوت‌نامه‌های من{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/freelancers.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="invitations-wrapper">
+
+        <div class="page-header">
+            <h1>دعوت‌نامه‌های من</h1>
+        </div>
+
+        {% if invitations %}
+        <div class="invitations-list">
+            {% for inv in invitations %}
+            <div class="invitation-card">
+                <div class="inv-header">
+                    <div class="inv-avatar">
+                        {% if inv.from_user.profile.avatar %}
+                            <img src="{{ inv.from_user.profile.avatar.url }}" alt="">
+                        {% else %}
+                            <div class="avatar-placeholder">{{ inv.from_user.username|first|upper }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="inv-from">
+                        <h3>{{ inv.from_user.get_full_name|default:inv.from_user.username }}</h3>
+                        <p>{{ inv.created_at|naturaltime }}</p>
+                    </div>
+                    <span class="inv-status status-{{ inv.status }}">
+                        {{ inv.get_status_display }}
+                    </span>
+                </div>
+
+                {% if inv.project %}
+                <div class="inv-project">
+                    <i class="fa-solid fa-briefcase"></i>
+                    <a href="{% url 'projects_app:project_detail' inv.project.id %}">
+                        {{ inv.project.title }}
+                    </a>
+                </div>
+                {% endif %}
+
+                <p class="inv-message">{{ inv.message }}</p>
+
+                <div class="inv-actions">
+                    <a href="{% url 'accounts_app:freelancer_profile' inv.from_user.username %}" class="btn btn-ghost">
+                        مشاهده پروفایل
+                    </a>
+                    <a href="{% url 'chat_app:chat_list' %}" class="btn btn-primary">
+                        <i class="fa-solid fa-comments"></i>
+                        گفتگو
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fa-solid fa-envelope-open"></i>
+            <h3>دعوت‌نامه‌ای نداری</h3>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,60 @@
+@font-face {
+    font-family: 'FastJobVazir';
+    src: url('../fonts/vazir_font/Vazir.ttf') format('truetype'),
+        url('../fonts/vazir_font/Vazir.woff') format('woff');
+}
+
+* {
+    font-family: 'FastJobVazir';
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --primary-gradient: linear-gradient(135deg, #5273cd, #674db6);
+    --primary-color: #5242a1;
+    --primary-light: #7F9EF2;
+    --primary-dark: #4A3A95;
+    --secondary-color: #55E9B7;
+    --bg-color: #0F0B1A;
+    --card-bg: rgba(255, 255, 255, 0.05);
+    --card-border: rgba(255, 255, 255, 0.08);
+    --text-primary: #FFFFFF;
+    --text-secondary: rgba(255, 255, 255, 0.6);
+    --text-muted: rgba(255, 255, 255, 0.35);
+    --input-bg: rgba(255, 255, 255, 0.06);
+    --input-border: rgba(255, 255, 255, 0.1);
+    --input-focus: #A88CFA;
+    --shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8);
+    --radius: 20px;
+    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+ul {
+    list-style: none;
+}
+
+#footer {
+    width: 100%;
+    color: white;
+    background: #0F0B1A;
+}
+
+.copy-right {
+    text-align: center;
+}
+
+.footer-link {
+    color: #7f7ff2;
+}
+
+.my-copy-right-part {
+    border-top: 1px solid #2f2f5d;
+    padding: 15px 25px;
+}

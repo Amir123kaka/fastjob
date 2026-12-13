@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}دعوت {{ profile_user.username }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/freelancers.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="invite-wrapper">
+
+        <div class="page-header">
+            <h1>دعوت به همکاری</h1>
+            <p>به {{ profile_user.get_full_name|default:profile_user.username }} دعوت‌نامه بفرست</p>
+        </div>
+
+        <form method="post" class="invite-form">
+            {% csrf_token %}
+
+            <div class="invite-target">
+                <div class="avatar-wrap">
+                    {% if profile_user.profile.avatar %}
+                        <img src="{{ profile_user.profile.avatar.url }}" alt="">
+                    {% else %}
+                        <div class="avatar-placeholder">{{ profile_user.username|first|upper }}</div>
+                    {% endif %}
+                </div>
+                <div>
+                    <h3>{{ profile_user.get_full_name|default:profile_user.username }}</h3>
+                    <p>@{{ profile_user.username }}</p>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="project_id">
+                    <i class="fa-solid fa-briefcase"></i>
+                    پروژه مرتبط (اختیاری)
+                </label>
+                <select name="project_id" id="project_id" class="form-input">
+                    <option value="">— بدون پروژه خاص —</option>
+                    {% for p in my_projects %}
+                    <option value="{{ p.id }}">{{ p.title }}</option>
+                    {% endfor %}
+                </select>
+                {% if not my_projects %}
+                <small class="help-text">شما پروژه‌ی منتشرشده‌ای ندارید.</small>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="message">
+                    <i class="fa-solid fa-message"></i>
+                    متن دعوت‌نامه *
+                </label>
+                <textarea name="message" id="message" class="form-input form-textarea" rows="6"
+                          placeholder="سلام، من برای پروژه‌ای به مهارت شما نیاز دارم. اگه مایل به همکاری هستید لطفاً پاسخ بدید."
+                          maxlength="1000" required></textarea>
+                <div class="char-counter"><span id="msg-count">0</span> / 1000</div>
+            </div>
+
+            <div class="form-actions">
+                <a href="{% url 'accounts_app:freelancer_profile' profile_user.username %}" class="btn btn-ghost">
+                    انصراف
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    ارسال دعوت‌نامه
+                </button>
+            </div>
+        </form>
+
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const msg = document.getElementById('message');
+    const counter = document.getElementById('msg-count');
+    if (msg && counter) {
+        const update = () => counter.textContent = msg.value.length;
+        msg.addEventListener('input', update);
+        update();
+    }
+});
+</script>
+{% endblock %}

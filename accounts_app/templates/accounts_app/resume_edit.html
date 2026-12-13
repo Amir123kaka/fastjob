@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}رزومه من{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/resume.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="resume-wrapper">
+
+        <div class="resume-header">
+            <div>
+                <h1>رزومه من</h1>
+                <p class="subtitle">
+                    رزومه‌ات رو کامل کن تا کارفرماها راحت‌تر باهات ارتباط بگیرن.
+                </p>
+            </div>
+            <a href="{% url 'accounts_app:public_resume' request.user.username %}" target="_blank"
+                class="btn btn-ghost">
+                <i class="fa-solid fa-eye"></i>
+                پیش‌نمایش
+            </a>
+        </div>
+
+        {% if messages %}
+        <div class="messages">
+            {% for msg in messages %}
+            <div class="alert alert-{{ msg.tags }}">{{ msg }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="resume-section">
+            <div class="section-header">
+                <h2>
+                    <i class="fa-solid fa-graduation-cap"></i>
+                    تحصیلات
+                </h2>
+                <a href="{% url 'accounts_app:education_add' %}" class="btn-add">
+                    <i class="fa-solid fa-plus"></i>
+                    افزودن
+                </a>
+            </div>
+
+            {% if educations %}
+            <div class="items-list">
+                {% for edu in educations %}
+                <div class="item-card">
+                    <div class="item-icon">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                    </div>
+                    <div class="item-body">
+                        <h3>{{ edu.degree }} — {{ edu.field_of_study }}</h3>
+                        <p class="item-sub">{{ edu.institution }}</p>
+                        <p class="item-date">
+                            {{ edu.start_year }}
+                            {% if edu.is_current %}
+                            - تاکنون
+                            {% elif edu.end_year %}
+                            - {{ edu.end_year }}
+                            {% endif %}
+                        </p>
+                        {% if edu.description %}
+                        <p class="item-desc">{{ edu.description }}</p>
+                        {% endif %}
+                    </div>
+                    <div class="item-actions">
+                        <a href="{% url 'accounts_app:education_edit' edu.id %}" class="icon-btn" title="ویرایش">
+                            <i class="fa-solid fa-pen"></i>
+                        </a>
+                        <form method="post" action="{% url 'accounts_app:education_delete' edu.id %}"
+                            class="inline-form" onsubmit="return confirm('مطمئنی؟')">
+                            {% csrf_token %}
+                            <button type="submit" class="icon-btn danger" title="حذف">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-mini">
+                <i class="fa-solid fa-graduation-cap"></i>
+                <p>هنوز تحصیلاتی اضافه نکردی.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="resume-section">
+            <div class="section-header">
+                <h2>
+                    <i class="fa-solid fa-briefcase"></i>
+                    سابقه کاری
+                </h2>
+                <a href="{% url 'accounts_app:work_add' %}" class="btn-add">
+                    <i class="fa-solid fa-plus"></i>
+                    افزودن
+                </a>
+            </div>
+
+            {% if works %}
+            <div class="items-list">
+                {% for work in works %}
+                <div class="item-card">
+                    <div class="item-icon blue">
+                        <i class="fa-solid fa-briefcase"></i>
+                    </div>
+                    <div class="item-body">
+                        <h3>{{ work.position }}</h3>
+                        <p class="item-sub">
+                            {{ work.company }}
+                            {% if work.location %} — {{ work.location }}{% endif %}
+                        </p>
+                        <p class="item-date">
+                            {{ work.start_date|date:"Y/m" }}
+                            {% if work.is_current %}
+                            - تاکنون
+                            {% elif work.end_date %}
+                            - {{ work.end_date|date:"Y/m" }}
+                            {% endif %}
+                        </p>
+                        {% if work.description %}
+                        <p class="item-desc">{{ work.description }}</p>
+                        {% endif %}
+                    </div>
+                    <div class="item-actions">
+                        <a href="{% url 'accounts_app:work_edit' work.id %}" class="icon-btn" title="ویرایش">
+                            <i class="fa-solid fa-pen"></i>
+                        </a>
+                        <form method="post" action="{% url 'accounts_app:work_delete' work.id %}" class="inline-form"
+                            onsubmit="return confirm('مطمئنی؟')">
+                            {% csrf_token %}
+                            <button type="submit" class="icon-btn danger" title="حذف">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-mini">
+                <i class="fa-solid fa-briefcase"></i>
+                <p>هنوز سابقه کاری اضافه نکردی.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="resume-section">
+            <div class="section-header">
+                <h2>
+                    <i class="fa-solid fa-link"></i>
+                    لینک‌ها
+                </h2>
+                <a href="{% url 'accounts_app:link_add' %}" class="btn-add">
+                    <i class="fa-solid fa-plus"></i>
+                    افزودن
+                </a>
+            </div>
+
+            {% if links %}
+            <div class="items-list">
+                {% for link in links %}
+                <div class="item-card compact">
+                    <div class="item-icon">
+                        <i class="{{ link.icon }}"></i>
+                    </div>
+                    <div class="item-body">
+                        <h3>{{ link.display_name }}</h3>
+                        <a href="{{ link.url }}" target="_blank" class="item-link" dir="ltr">
+                            {{ link.url }}
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                        </a>
+                    </div>
+                    <div class="item-actions">
+                        <a href="{% url 'accounts_app:link_edit' link.id %}" class="icon-btn" title="ویرایش">
+                            <i class="fa-solid fa-pen"></i>
+                        </a>
+                        <form method="post" action="{% url 'accounts_app:link_delete' link.id %}" class="inline-form"
+                            onsubmit="return confirm('مطمئنی؟')">
+                            {% csrf_token %}
+                            <button type="submit" class="icon-btn danger" title="حذف">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-mini">
+                <i class="fa-solid fa-link"></i>
+                <p>هنوز لینکی اضافه نکردی.</p>
+            </div>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+{% endblock %}

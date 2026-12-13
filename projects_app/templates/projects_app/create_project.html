@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}ایجاد پروژه جدید{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/create_project.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="create-wrapper">
+
+        <div class="page-header">
+            <h1>ایجاد پروژه جدید</h1>
+            <p>پروژه‌ات رو توضیح بده تا فریلنسرها پیشنهاد بدن.</p>
+        </div>
+
+        <form method="post" class="create-form" novalidate>
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+            <div class="alert-error">
+                {% for error in form.non_field_errors %}
+                <p>{{ error }}</p>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="form-group">
+                <label for="{{ form.title.id_for_label }}">
+                    <i class="fa fa-info-circle"></i>
+                    {{ form.title.label }}
+                </label>
+                {{ form.title }}
+                {% if form.title.errors %}
+                <span class="error-text">{{ form.title.errors.0 }}</span>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.description.id_for_label }}">
+                    <i class="fa fa-file-text"></i>
+                    {{ form.description.label }}
+                </label>
+                {{ form.description }}
+                {% if form.description.errors %}
+                <span class="error-text">{{ form.description.errors.0 }}</span>
+                {% endif %}
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="{{ form.category.id_for_label }}">
+                        <i class="fa fa-tags"></i>
+                        {{ form.category.label }}
+                    </label>
+                    {{ form.category }}
+                    {% if form.category.errors %}
+                    <span class="error-text">{{ form.category.errors.0 }}</span>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.deadline.id_for_label }}">
+                        <i class="fa fa-hourglass"></i>
+                        {{ form.deadline.label }}
+                    </label>
+                    <div class="input-wrapper">
+                        {{ form.deadline }}
+                        <span class="input-suffix">روز</span>
+                    </div>
+                    {% if form.deadline.errors %}
+                    <span class="error-text">{{ form.deadline.errors.0 }}</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="{{ form.min_price.id_for_label }}">
+                        <i class="fa fa-money-bill"></i>
+                        {{ form.min_price.label }}
+                    </label>
+                    <div class="input-wrapper">
+                        {{ form.min_price }}
+                        <span class="input-suffix">تومان</span>
+                    </div>
+                    {% if form.min_price.errors %}
+                    <span class="error-text">{{ form.min_price.errors.0 }}</span>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.max_price.id_for_label }}">
+                        <i class="fa fa-money-bill"></i>
+                        {{ form.max_price.label }}
+                    </label>
+                    <div class="input-wrapper">
+                        {{ form.max_price }}
+                        <span class="input-suffix">تومان</span>
+                    </div>
+                    {% if form.max_price.errors %}
+                    <span class="error-text">{{ form.max_price.errors.0 }}</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="form-group checkbox-group">
+                <label for="{{ form.is_urgent.id_for_label }}" class="checkbox-label">
+                    {{ form.is_urgent }}
+                    <span class="checkbox-custom"></span>
+                    <span>
+                        <i class="fa fa-lightbulb"></i>
+                        {{ form.is_urgent.label }}
+                    </span>
+                </label>
+            </div>
+
+            <div class="form-group">
+                <label>
+                    <i class="fa fa-toggle-on"></i>
+                    {{ form.status.label }}
+                </label>
+                <div class="status-radio-group">
+                    {% for radio in form.status %}
+                    <label class="status-radio-card status-card-{{ radio.data.value }}">
+                        {{ radio.tag }}
+                        <div class="radio-content">
+                            <div class="radio-icon">
+                                {% if radio.data.value == 'draft' %}
+                                <i class="fa fa-file-excel"></i>
+                                {% elif radio.data.value == 'published' %}
+                                <i class="fa fa-broadcast-tower"></i>
+                                {% elif radio.data.value == 'cancelled' %}
+                                <i class="fa fa-x-ray"></i>
+                                {% endif %}
+                            </div>
+                            <div class="radio-text">
+                                <strong>{{ radio.choice_label }}</strong>
+                                <small>
+                                    {% if radio.data.value == 'draft' %}
+                                    ذخیره می‌شه ولی برای فریلنسرها نمایش داده نمی‌شه
+                                    {% elif radio.data.value == 'published' %}
+                                    فریلنسرها می‌تونن پیشنهاد بدن
+                                    {% elif radio.data.value == 'cancelled' %}
+                                    پروژه بسته می‌شه، کسی نمی‌تونه پیشنهاد بده
+                                    {% endif %}
+                                </small>
+                            </div>
+                        </div>
+                    </label>
+                    {% endfor %}
+                </div>
+                {% if form.status.errors %}
+                <span class="error-text">{{ form.status.errors.0 }}</span>
+                {% endif %}
+            </div>
+
+            <div class="form-actions">
+                <a href="{% url 'projects_app:projects_list' %}" class="btn btn-ghost">
+                    انصراف
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-plus-circle"></i>
+                    ایجاد پروژه
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>
+{% endblock %}

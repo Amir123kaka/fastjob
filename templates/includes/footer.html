@@ -1,0 +1,14 @@
+{% load static %}
+
+{% block extra_css %}
+
+<link rel="stylesheet" href="{% static 'css/footer.css' %}">
+
+{% endblock %}
+
+<footer id="footer">
+    <div class="my-copy-right-part">
+        <p class="copy-right">تمامی حقوق این وبسایت متعلق به <a href="{% url 'home_app:home_view' %}"
+                class="footer-link">فستجاب</a> است &copy; 2026</p>
+    </div>
+</footer>

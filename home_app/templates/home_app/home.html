@@ -1,0 +1,270 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}فست‌جاب — پلتفرم فریلنسری{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/home.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="home-page">
+
+    <section class="hero-section">
+        <div class="hero-bg-glow"></div>
+
+        <div class="hero-content">
+            <span class="hero-badge">
+                <i class="fa-solid fa-bolt"></i>
+                پلتفرم فریلنسری ایرانی
+            </span>
+
+            <h1 class="hero-title">
+                پروژه‌ات رو بسپار به
+                <span class="gradient-text">فستجاب</span>
+            </h1>
+
+            <p class="hero-subtitle">
+                هزاران فریلنسر ماهر آماده‌ی همکاری با تو هستن. پروژه‌ات رو ثبت کن،
+                پیشنهاد بگیر و بهترین رو انتخاب کن.
+            </p>
+
+            <div class="hero-actions">
+                <a href="{% url 'projects_app:projects_list' %}" class="btn btn-primary">
+                    <i class="fa-solid fa-search"></i>
+                    مشاهده پروژه‌ها
+                </a>
+                {% if not request.user.is_authenticated %}
+                <a href="{% url 'accounts_app:user_register' %}" class="btn btn-ghost">
+                    <i class="fa-solid fa-user-plus"></i>
+                    ثبت‌نام رایگان
+                </a>
+                {% else %}
+                <a href="{% url 'accounts_app:freelancers_list' %}" class="btn btn-ghost">
+                    <i class="fa-solid fa-users"></i>
+                    مشاهده فریلنسرها
+                </a>
+                {% endif %}
+            </div>
+
+            <form action="{% url 'projects_app:projects_list' %}" method="get" class="hero-search">
+                <input type="text" name="search" placeholder="دنبال چه مهارتی هستی؟ مثلاً طراحی سایت..."
+                    class="hero-search-input">
+                <button type="submit" class="hero-search-btn">
+                    جستجو
+                </button>
+            </form>
+
+            <div class="hero-stats">
+                <div class="hero-stat">
+                    <strong>{{ stats.projects|intcomma }}</strong>
+                    <span>پروژه فعال</span>
+                </div>
+                <div class="hero-stat-divider"></div>
+                <div class="hero-stat">
+                    <strong>{{ stats.freelancers|intcomma }}</strong>
+                    <span>فریلنسر ماهر</span>
+                </div>
+                <div class="hero-stat-divider"></div>
+                <div class="hero-stat">
+                    <strong>{{ stats.completed|intcomma }}</strong>
+                    <span>پروژه موفق</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {% if categories %}
+    <section class="categories-section">
+        <div class="section-header">
+            <div>
+                <h2 class="section-title">دسته‌بندی‌های محبوب</h2>
+                <p class="section-subtitle">توی هر حوزه‌ای که تخصص داری، پروژه پیدا کن</p>
+            </div>
+            <a href="{% url 'projects_app:projects_list' %}" class="section-link">
+                همه دسته‌ها
+                <i class="fa-solid fa-arrow-left"></i>
+            </a>
+        </div>
+
+        <div class="categories-grid">
+            {% for cat in categories %}
+            <a href="{% url 'projects_app:projects_list' %}?category={{ cat.id }}" class="category-card">
+                <div class="category-icon">
+                    <i class="fa-solid fa-folder"></i>
+                </div>
+                <h3>{{ cat.name }}</h3>
+                <p>{{ cat.projects_count }} پروژه</p>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    {% if latest_projects %}
+    <section class="projects-section">
+        <div class="section-header">
+            <div>
+                <h2 class="section-title">آخرین پروژه‌ها</h2>
+                <p class="section-subtitle">جدیدترین فرصت‌های شغلی رو از دست نده</p>
+            </div>
+            <a href="{% url 'projects_app:projects_list' %}" class="section-link">
+                همه پروژه‌ها
+                <i class="fa-solid fa-arrow-left"></i>
+            </a>
+        </div>
+
+        <div class="projects-grid">
+            {% for project in latest_projects %}
+            <a href="{% url 'projects_app:project_detail' project.id %}" class="project-card">
+                <div class="project-card-header">
+                    <span class="project-category">{{ project.category|default:"عمومی" }}</span>
+                    {% if project.is_urgent %}
+                    <span class="urgent-badge">
+                        <i class="fa-solid fa-bolt"></i>
+                        فوری
+                    </span>
+                    {% endif %}
+                </div>
+
+                <h3 class="project-card-title">{{ project.title }}</h3>
+                <p class="project-card-desc">{{ project.description|truncatechars:100 }}</p>
+
+                <div class="project-card-footer">
+                    <div class="project-budget">
+                        <span class="budget-label">بودجه</span>
+                        <span class="budget-value">{{ project.min_price|intcomma }} تا {{ project.max_price|intcomma }}
+                            تومان</span>
+                    </div>
+                    <div class="project-deadline">
+                        <i class="fa-solid fa-clock"></i>
+                        {{ project.deadline }} روز
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    {% if top_freelancers %}
+    <section class="freelancers-section">
+        <div class="section-header">
+            <div>
+                <h2 class="section-title">بهترین فریلنسرها</h2>
+                <p class="section-subtitle">متخصص‌هایی با بالاترین امتیاز</p>
+            </div>
+            <a href="{% url 'accounts_app:freelancers_list' %}" class="section-link">
+                همه فریلنسرها
+                <i class="fa-solid fa-arrow-left"></i>
+            </a>
+        </div>
+
+        <div class="freelancers-home-grid">
+            {% for profile in top_freelancers %}
+            <a href="{% url 'accounts_app:freelancer_profile' profile.user.username %}" class="fl-card">
+                <div class="fl-avatar-wrap">
+                    {% if profile.avatar %}
+                    <img src="{{ profile.avatar.url }}" alt="{{ profile.user.username }}" class="fl-avatar">
+                    {% else %}
+                    <div class="fl-avatar placeholder">{{ profile.user.username|first|upper }}</div>
+                    {% endif %}
+                    {% if profile.is_identity_verified %}
+                    <span class="fl-verified"><i class="fa-solid fa-check"></i></span>
+                    {% endif %}
+                </div>
+
+                <h3>{{ profile.user.get_full_name|default:profile.user.username }}</h3>
+                <p class="fl-username">@{{ profile.user.username }}</p>
+
+                {% if profile.bio %}
+                <p class="fl-bio">{{ profile.bio|truncatechars:60 }}</p>
+                {% endif %}
+
+                {% if profile.skills.all %}
+                <div class="fl-skills">
+                    {% for skill in profile.skills.all|slice:":2" %}
+                    <span class="fl-skill">{{ skill.name }}</span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <div class="fl-footer">
+                    <span class="fl-rating">
+                        <i class="fa-solid fa-star"></i>
+                        {{ profile.rating|floatformat:1 }}
+                    </span>
+                    <span class="fl-projects">
+                        <i class="fa-solid fa-briefcase"></i>
+                        {{ profile.total_projects }}
+                    </span>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <section class="why-section">
+        <div class="section-header center">
+            <h2 class="section-title">چرا فست‌جاب؟</h2>
+            <p class="section-subtitle">چیزهایی که ما رو متفاوت می‌کنه</p>
+        </div>
+
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <h3>امن و مطمئن</h3>
+                <p>همه‌ی فریلنسرها و کارفرماها تأیید هویت می‌شن.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fa-solid fa-bolt"></i>
+                </div>
+                <h3>سریع و راحت</h3>
+                <p>در عرض چند دقیقه پروژه ثبت کن و پیشنهاد بگیر.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fa-solid fa-handshake"></i>
+                </div>
+                <h3>پرداخت امن</h3>
+                <p>پول تا تکمیل پروژه توی امانت می‌مونه.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fa-solid fa-headset"></i>
+                </div>
+                <h3>پشتیبانی ۲۴/۷</h3>
+                <p>هر ساعتی که سؤال داشتی، ما اینجاییم.</p>
+            </div>
+        </div>
+    </section>
+
+    {% if not request.user.is_authenticated %}
+    <section class="cta-section">
+        <div class="cta-glow"></div>
+        <div class="cta-content">
+            <h2>آماده‌ای شروع کنی؟</h2>
+            <p>همین امروز عضو فست‌جاب شو و کارت رو شروع کن.</p>
+            <div class="cta-actions">
+                <a href="{% url 'accounts_app:user_register' %}" class="btn btn-primary">
+                    <i class="fa-solid fa-rocket"></i>
+                    شروع رایگان
+                </a>
+                <a href="{% url 'projects_app:projects_list' %}" class="btn btn-ghost">
+                    مشاهده پروژه‌ها
+                </a>
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+</div>
+{% endblock %}

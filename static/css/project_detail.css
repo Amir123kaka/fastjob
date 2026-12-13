@@ -1,0 +1,912 @@
+@font-face {
+    font-family: 'FastJobVazir';
+    src: url('../fonts/vazir_font/Vazir.ttf') format('truetype'),
+        url('../fonts/vazir_font/Vazir.woff') format('woff');
+}
+
+* {
+    font-family: 'FastJobVazir';
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --primary-gradient: linear-gradient(135deg, #7F9EF2, #A88CFA);
+    --primary-color: #6252B5;
+    --primary-light: #7F9EF2;
+    --primary-dark: #4A3A95;
+    --secondary-color: #55E9B7;
+    --bg-color: #0F0B1A;
+    --card-bg: rgba(255, 255, 255, 0.05);
+    --card-border: rgba(255, 255, 255, 0.08);
+    --text-primary: #FFFFFF;
+    --text-secondary: rgba(255, 255, 255, 0.6);
+    --text-muted: rgba(255, 255, 255, 0.35);
+    --input-bg: rgba(255, 255, 255, 0.06);
+    --input-border: rgba(255, 255, 255, 0.1);
+    --input-focus: #A88CFA;
+    --shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8);
+    --radius: 20px;
+    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+ul {
+    list-style: none;
+}
+
+.container {
+    width: 100%;
+    min-height: 100dvh;
+    background: var(--bg-color);
+    padding: 20px;
+    color: white;
+}
+
+.project-main-card {
+    max-width: 760px;
+    margin: 40px auto;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    padding: 32px 36px;
+    backdrop-filter: blur(10px);
+    box-shadow: var(--shadow);
+    animation: fadeIn 0.4s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.project-header {
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--card-border);
+    margin-bottom: 24px;
+}
+
+.header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+}
+
+.project-category-tag,
+.project-status-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 14px;
+    border-radius: 50px;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.project-category-tag {
+    background: rgba(127, 158, 242, 0.12);
+    color: var(--primary-light);
+    border: 1px solid rgba(127, 158, 242, 0.2);
+}
+
+.project-status-tag.status-draft {
+    background: rgba(160, 160, 180, 0.15);
+    color: #B0B0C0;
+    border: 1px solid rgba(160, 160, 180, 0.25);
+}
+
+.project-status-tag.status-published {
+    background: rgba(127, 158, 242, 0.15);
+    color: var(--primary-light);
+    border: 1px solid rgba(127, 158, 242, 0.3);
+}
+
+.project-status-tag.status-in_progress {
+    background: rgba(255, 193, 7, 0.15);
+    color: #FFC107;
+    border: 1px solid rgba(255, 193, 7, 0.3);
+}
+
+.project-status-tag.status-completed {
+    background: rgba(85, 233, 183, 0.15);
+    color: #55E9B7;
+    border: 1px solid rgba(85, 233, 183, 0.3);
+}
+
+.project-status-tag.status-cancelled {
+    background: rgba(255, 107, 138, 0.15);
+    color: #FF6B8A;
+    border: 1px solid rgba(255, 107, 138, 0.3);
+}
+
+.project-title {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 12px;
+    line-height: 1.5;
+    letter-spacing: -0.3px;
+}
+
+.project-meta {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    color: var(--text-muted);
+    font-size: 0.82rem;
+    flex-wrap: wrap;
+}
+
+.project-meta i {
+    margin-left: 4px;
+}
+
+.urgent-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    background: rgba(255, 107, 107, 0.15);
+    color: #FF6B6B;
+    border: 1px solid rgba(255, 107, 107, 0.3);
+    border-radius: 50px;
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+
+.project-description {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    line-height: 2;
+    margin-bottom: 26px;
+}
+
+.project-facts {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.fact-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--input-border);
+    border-radius: 14px;
+    transition: var(--transition);
+}
+
+.fact-card:hover {
+    border-color: rgba(168, 140, 250, 0.3);
+    background: rgba(168, 140, 250, 0.04);
+}
+
+.fact-card>i {
+    font-size: 1.3rem;
+    color: var(--primary-light);
+    flex-shrink: 0;
+}
+
+.fact-card>div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.fact-label {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+}
+
+.fact-value {
+    color: var(--text-primary);
+    font-size: 0.92rem;
+    font-weight: 600;
+}
+
+.people-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.person-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    background: rgba(127, 158, 242, 0.05);
+    border: 1px solid rgba(127, 158, 242, 0.15);
+    border-radius: 14px;
+}
+
+.person-card.freelancer {
+    background: rgba(85, 233, 183, 0.05);
+    border-color: rgba(85, 233, 183, 0.2);
+}
+
+.person-card .avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--primary-gradient);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 1rem;
+    flex-shrink: 0;
+}
+
+.person-card.freelancer .avatar {
+    background: linear-gradient(135deg, #55E9B7, #4AD1A0);
+    color: #0F0B1A;
+}
+
+.person-role {
+    display: block;
+    color: var(--text-muted);
+    font-size: 0.72rem;
+    margin-bottom: 2px;
+}
+
+.person-name {
+    display: block;
+    color: var(--text-primary);
+    font-size: 0.88rem;
+    font-weight: 600;
+}
+
+.status-section {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 18px 20px;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px dashed var(--card-border);
+    border-radius: 14px;
+    margin-bottom: 24px;
+}
+
+.current-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 18px;
+    border-radius: 50px;
+    font-weight: 600;
+    font-size: 0.88rem;
+}
+
+.current-status i {
+    font-size: 1.05rem;
+}
+
+.current-status.status-draft {
+    background: rgba(160, 160, 180, 0.15);
+    color: #B0B0C0;
+}
+
+.current-status.status-published {
+    background: rgba(127, 158, 242, 0.15);
+    color: var(--primary-light);
+}
+
+.current-status.status-in_progress {
+    background: rgba(255, 193, 7, 0.15);
+    color: #FFC107;
+}
+
+.current-status.status-completed {
+    background: rgba(85, 233, 183, 0.15);
+    color: #55E9B7;
+}
+
+.current-status.status-cancelled {
+    background: rgba(255, 107, 138, 0.15);
+    color: #FF6B8A;
+}
+
+.status-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.actions-label {
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    margin-left: 4px;
+}
+
+.inline-form {
+    display: inline;
+}
+
+.status-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--input-border);
+    background: var(--input-bg);
+    color: var(--text-secondary);
+    font-family: 'FastJobVazir';
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.status-btn:hover {
+    transform: translateY(-2px);
+}
+
+.status-btn.color-blue:hover {
+    background: rgba(127, 158, 242, 0.15);
+    color: var(--primary-light);
+    border-color: var(--primary-light);
+}
+
+.status-btn.color-orange:hover {
+    background: rgba(255, 193, 7, 0.15);
+    color: #FFC107;
+    border-color: #FFC107;
+}
+
+.status-btn.color-green:hover {
+    background: rgba(85, 233, 183, 0.15);
+    color: #55E9B7;
+    border-color: #55E9B7;
+}
+
+.status-btn.color-red:hover {
+    background: rgba(255, 107, 138, 0.15);
+    color: #FF6B8A;
+    border-color: #FF6B8A;
+}
+
+.status-btn.color-gray:hover {
+    background: rgba(160, 160, 180, 0.15);
+    color: #B0B0C0;
+    border-color: #B0B0C0;
+}
+
+.project-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 20px;
+    border-radius: 12px;
+    font-family: 'FastJobVazir';
+    font-size: 0.95rem;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: var(--transition);
+    position: relative;
+}
+
+.btn-primary {
+    background: var(--primary-gradient);
+    color: white;
+    box-shadow: 0 10px 25px -8px rgba(127, 158, 242, 0.5);
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 15px 30px -8px rgba(168, 140, 250, 0.6);
+}
+
+.badge-count {
+    background: rgba(255, 255, 255, 0.25);
+    padding: 2px 10px;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    margin-right: 4px;
+}
+
+.project-closed {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px;
+    background: rgba(255, 107, 107, 0.08);
+    color: #FF6B8A;
+    border: 1px solid rgba(255, 107, 107, 0.2);
+    border-radius: 12px;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+@media (max-width: 600px) {
+    .project-main-card {
+        padding: 22px 18px;
+        margin: 20px 12px;
+    }
+
+    .project-title {
+        font-size: 1.35rem;
+    }
+
+    .project-facts {
+        grid-template-columns: 1fr;
+    }
+
+    .status-section {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .status-actions {
+        width: 100%;
+    }
+
+    .status-btn {
+        flex: 1;
+        justify-content: center;
+    }
+}
+
+/* ============================================================
+   فرم تسویه‌حساب
+   ============================================================ */
+
+.settlement-form-card {
+    max-width: 720px;
+    margin: 0 auto;
+}
+
+.settlement-form-card .project-header {
+    border-bottom: 1px solid #eef2f7;
+    padding-bottom: 16px;
+    margin-bottom: 20px;
+}
+
+.settlement-form-card .project-title {
+    font-size: 24px;
+    margin: 0 0 8px;
+    color: #1a2b3c;
+}
+
+.settlement-form-card .project-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    color: #64748b;
+    font-size: 14px;
+}
+
+.settlement-form-card .project-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.settlement-form-card .project-description {
+    color: #475569;
+    font-size: 15px;
+    line-height: 1.8;
+    margin-bottom: 24px;
+    background: #f8fafc;
+    padding: 14px 16px;
+    border-radius: 10px;
+    border-right: 3px solid #2563eb;
+}
+
+/* --- فیلدهای فرم --- */
+
+.settlement-form-card .form-group {
+    margin-bottom: 18px;
+}
+
+.settlement-form-card .form-group label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #334155;
+}
+
+.settlement-form-card .form-input {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1px solid #d7dee8;
+    border-radius: 10px;
+    background: #fff;
+    font-size: 14px;
+    color: #1a2b3c;
+    transition: border-color .15s ease, box-shadow .15s ease;
+    box-sizing: border-box;
+    font-family: inherit;
+}
+
+.settlement-form-card .form-input:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, .12);
+}
+
+.settlement-form-card .form-input::placeholder {
+    color: #9aa6b8;
+}
+
+.settlement-form-card .form-textarea {
+    resize: vertical;
+    min-height: 80px;
+}
+
+.settlement-form-card .form-input[dir="ltr"] {
+    letter-spacing: 1px;
+    font-family: 'Courier New', monospace;
+}
+
+/* --- کارت مبلغ قابل پرداخت --- */
+
+.settlement-amount-preview {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 24px 0;
+    padding: 18px 20px;
+    background: linear-gradient(135deg, #f0f7ff 0%, #eaf3ff 100%);
+    border: 1px solid #cfe3ff;
+    border-radius: 12px;
+}
+
+.settlement-amount-preview .icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: #2563eb;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+}
+
+.settlement-amount-preview .label {
+    display: block;
+    font-size: 13px;
+    color: #64748b;
+    margin-bottom: 4px;
+}
+
+.settlement-amount-preview .value {
+    display: block;
+    font-size: 20px;
+    font-weight: 700;
+    color: #1e9e5a;
+    letter-spacing: 0;
+}
+
+/* --- دکمه‌ها --- */
+
+.settlement-form-card .project-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid #eef2f7;
+}
+
+.settlement-form-card .btn {
+    padding: 10px 20px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    transition: transform .12s ease, box-shadow .12s ease;
+}
+
+.settlement-form-card .btn:active {
+    transform: translateY(1px);
+}
+
+.settlement-form-card .btn-primary {
+    background: #2563eb;
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, .25);
+}
+
+.settlement-form-card .btn-primary:hover {
+    background: #1d4ed8;
+}
+
+.settlement-form-card .btn-ghost {
+    background: #eef2f7;
+    color: #334155;
+}
+
+.settlement-form-card .btn-ghost:hover {
+    background: #e2e8f0;
+}
+
+/* --- خطاها --- */
+
+.settlement-form-card .errorlist {
+    list-style: none;
+    padding: 0;
+    margin: 6px 0 0;
+    color: #d9534f;
+    font-size: 12.5px;
+}
+
+.settlement-form-card .errorlist li::before {
+    content: '⚠ ';
+}
+
+/* ============================================================
+   بلوک تسویه در صفحه‌ی پروژه
+   ============================================================ */
+
+.settlement-box {
+    margin-top: 22px;
+    padding: 20px 22px;
+    background: #f8fbff;
+    border: 1px solid #dbe7f5;
+    border-radius: 14px;
+}
+
+.settlement-box .settlement-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #1a2b3c;
+    margin: 0 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px dashed #d5e1f0;
+}
+
+.settlement-box .settlement-title i {
+    color: #2563eb;
+    font-size: 18px;
+}
+
+.settlement-box .settlement-amounts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.settlement-box .settlement-amount-item {
+    flex: 1 1 180px;
+    background: #fff;
+    border: 1px solid #e5ecf5;
+    border-radius: 10px;
+    padding: 12px 14px;
+}
+
+.settlement-box .settlement-amount-item .label {
+    display: block;
+    font-size: 12px;
+    color: #64748b;
+    margin-bottom: 4px;
+}
+
+.settlement-box .settlement-amount-item .value {
+    display: block;
+    font-size: 16px;
+    font-weight: 700;
+    color: #1a2b3c;
+}
+
+.settlement-box .settlement-amount-item.net {
+    background: #f0faf4;
+    border-color: #c8ebd5;
+}
+
+.settlement-box .settlement-amount-item.net .value {
+    color: #1e9e5a;
+}
+
+.settlement-box .settlement-card-info {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    background: #fff;
+    border: 1px solid #e5ecf5;
+    border-radius: 10px;
+    margin-bottom: 14px;
+}
+
+.settlement-box .settlement-card-info .label {
+    font-size: 12.5px;
+    color: #64748b;
+}
+
+.settlement-box .settlement-card-info .card-number {
+    font-family: 'Courier New', monospace;
+    letter-spacing: 1.5px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #1a2b3c;
+    direction: ltr;
+}
+
+.settlement-box .settlement-card-info .card-holder {
+    font-size: 13px;
+    color: #64748b;
+}
+
+/* --- بج وضعیت --- */
+
+.settlement-box .settlement-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+.settlement-box .settlement-status.pending {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.settlement-box .settlement-status.approved {
+    background: #d1ecf1;
+    color: #0c5460;
+}
+
+.settlement-box .settlement-status.paid {
+    background: #d4edda;
+    color: #155724;
+}
+
+.settlement-box .settlement-status.rejected {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+/* --- دکمه‌های تأیید/رد --- */
+
+.settlement-box .settlement-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px dashed #d5e1f0;
+}
+
+.settlement-box .settlement-actions .btn {
+    padding: 9px 18px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    font-size: 13.5px;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+    transition: transform .12s ease;
+}
+
+.settlement-box .settlement-actions .btn:active {
+    transform: translateY(1px);
+}
+
+.settlement-box .settlement-actions .btn-primary {
+    background: #1e9e5a;
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(30, 158, 90, .22);
+}
+
+.settlement-box .settlement-actions .btn-primary:hover {
+    background: #188a4d;
+}
+
+.settlement-box .settlement-actions .btn-ghost {
+    background: #eef2f7;
+    color: #334155;
+}
+
+.settlement-box .settlement-actions .btn-ghost:hover {
+    background: #e2e8f0;
+}
+
+.settlement-box .settlement-actions form {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    margin: 0;
+}
+
+.settlement-box .settlement-actions .form-input {
+    padding: 9px 12px;
+    border: 1px solid #d7dee8;
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-family: inherit;
+    background: #fff;
+    min-width: 180px;
+}
+
+.settlement-box .settlement-actions .form-input:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, .12);
+}
+
+/* --- ریسپانسیو --- */
+
+@media (max-width: 600px) {
+    .settlement-form-card .project-title {
+        font-size: 20px;
+    }
+
+    .settlement-amount-preview {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .settlement-box .settlement-amounts {
+        flex-direction: column;
+    }
+
+    .settlement-box .settlement-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .settlement-box .settlement-actions form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .settlement-box .settlement-actions .btn,
+    .settlement-box .settlement-actions .form-input {
+        width: 100%;
+        justify-content: center;
+    }
+}

@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %} ثبت نام در سایت {% endblock title %}
+
+{% block content %}
+
+{% block extra_css %}
+
+<link rel="stylesheet" href="{% static 'css/register.css' %}">
+
+{% endblock %}
+
+<div class="container">
+    <div class="register-container">
+        <!-- بخش نور های پس زمینه -->
+        <div class="background-light-1 light"></div>
+        <div class="background-light-2 light"></div>
+
+        <!-- بخش ثبت نام -->
+        <div class="register-form">
+            <div class="register-header">
+                <h3 class="register-header-title">ثبت نام در سایت</h3>
+                <p class="register-header-subhead">برای ساخت اکانت اطلاعات خود را وارد کنید</p>
+            </div>
+            <form action="{% url 'accounts_app:user_register' %}" method="post" novalidate>
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                <div class="alert alert-danger">
+                    {% for error in form.non_field_errors %}
+                    <p>{{ error }}</p>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <div class="group-item">
+                    <label for="username-input" class="username lbl-item">
+                        <i class="fa fa-user"></i> {{ form.username.label }}
+                    </label>
+                    {{ form.username }}
+                    {% if form.username.errors %}
+                    <div class="error-msg" style="color: red; font-size: 0.8em; margin-top: 5px;">
+                        {% for error in form.username.errors %}
+                        {{ error }}
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="group-item">
+                    <label for="username-input" class="username lbl-item">
+                        <i class="fab fa-mailchimp"></i> {{ form.email.label }}
+                    </label>
+                    {{ form.email }}
+                    {% if form.email.errors %}
+                    <div class="error-msg" style="color: red; font-size: 0.8em; margin-top: 5px;">
+                        {% for error in form.email.errors %}
+                        {{ error }}
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="group-item">
+                    <label for="username-input" class="username lbl-item">
+                        <i class="fa fa-notes-medical"></i> {{ form.full_name.label }}
+                    </label>
+                    {{ form.full_name }}
+                    {% if form.full_name.errors %}
+                    <div class="error-msg" style="color: red; font-size: 0.8em; margin-top: 5px;">
+                        {% for error in form.full_name.errors %}
+                        {{ error }}
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="group-item">
+                    <label for="username-input" class="username lbl-item">
+                        <i class="fa fa-lock"></i> {{ form.password1.label }}
+                    </label>
+                    {{ form.password1 }}
+                    {% if form.password1.errors %}
+                    <div class="error-msg" style="color: red; font-size: 0.8em; margin-top: 5px;">
+                        {% for error in form.password1.errors %}
+                        {{ error }}
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="group-item">
+                    <label for="username-input" class="username lbl-item">
+                        <i class="fa fa-lock"></i> {{ form.password2.label }}
+                    </label>
+                    {{ form.password2 }}
+                    {% if form.password2.errors %}
+                    <div class="error-msg" style="color: red; font-size: 0.8em; margin-top: 5px;">
+                        {% for error in form.password2.errors %}
+                        {{ error }}
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+                <button type="submit" class="register-btn">
+                    ثبت نام <i class="fa fa-arrow-left"></i>
+                </button>
+            </form>
+            <div class="register-footer">
+                <span class="have-account2">
+                    حساب کاربری دارید؟
+                    <a href="{% url 'accounts_app:user_login' %}">وارد شوید</a>
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock content %}

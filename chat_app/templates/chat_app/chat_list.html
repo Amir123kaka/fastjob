@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}گفتگوها{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/chat.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="chat-list-wrapper">
+
+        <div class="page-header">
+            <h1>گفتگوها</h1>
+            <p>گفتگوهای خود با کارفرماها و فریلنسرها</p>
+        </div>
+
+        {% if room_data %}
+        <div class="chat-list">
+            {% for item in room_data %}
+            <a href="{% url 'chat_app:chat_room' item.room.id %}" class="chat-item">
+                <div class="chat-avatar">
+                    {% if item.other.profile.avatar %}
+                    <img src="{{ item.other.profile.avatar.url }}" alt="{{ item.other.username }}">
+                    {% else %}
+                    <div class="avatar-placeholder">{{ item.other.username|first|upper }}</div>
+                    {% endif %}
+                    {% if item.unread %}
+                    <span class="unread-badge">{{ item.unread }}</span>
+                    {% endif %}
+                </div>
+                <div class="chat-info">
+                    <div class="chat-top">
+                        <h3>{{ item.other.get_full_name|default:item.other.username }}</h3>
+                        {% if item.last_message %}
+                        <span class="chat-time">{{ item.last_message.created_at|naturaltime }}</span>
+                        {% endif %}
+                    </div>
+                    <p class="chat-project">
+                        {% if item.room.project %}
+                        <i class="fa-solid fa-briefcase"></i>
+                        {{ item.room.project.title }}
+                        {% else %}
+                        <i class="fa-solid fa-comments"></i>
+                        گفتگوی مستقیم
+                        {% endif %}
+                    </p>
+                    {% if item.last_message %}
+                    <p class="chat-preview {% if item.unread %}unread{% endif %}">
+                        {{ item.last_message.text|truncatechars:60 }}
+                    </p>
+                    {% else %}
+                    <p class="chat-preview empty">هنوز پیامی رد و بدل نشده</p>
+                    {% endif %}
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fa-solid fa-comments"></i>
+            <h3>هنوز گفتگویی نداری</h3>
+            <p>وقتی کارفرما پیشنهادت رو بپذیره، اینجا اتاق چت ساخته می‌شه.</p>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,120 @@
+{% load static %}
+
+{% block extra_css %}
+
+<link rel="stylesheet" href="{% static 'css/navbar.css' %}">
+
+{% endblock %}
+
+<header id="header">
+    <nav class="navbar-header">
+        <div class="header-logo">
+            <a href="{% url 'home_app:home_view' %}">فستجاب</a>
+        </div>
+
+        <ul class="header-link-list">
+            <li class="header-link-item">
+                <a class="header-link" href="{% url 'home_app:home_view' %}">صفحه اصلی</a>
+                <a class="header-link" href="{% url 'projects_app:projects_list' %}">پروژه ها</a>
+                <a class="header-link" href="{% url 'accounts_app:freelancers_list' %}">فریلنسرها</a>
+                <a class="header-link" href="{% url 'home_app:about_view' %}">درباره ما</a>
+                <a class="header-link" href="{% url 'home_app:contact_view' %}">تماس با ما</a>
+
+                {% if request.user.is_authenticated %}
+                <a class="header-link" href="{% url 'accounts_app:user_logout' %}">خروج</a>
+                <a class="header-link" href="{% url 'accounts_app:my_invitations' %}">دعوت‌نامه‌ها</a>
+
+                {% if request.user.profile.is_client or request.user.is_superuser %}
+                <a class="header-link" href="{% url 'projects_app:create_project' %}">پروژه جدید</a>
+                <a class="header-link" href="{% url 'accounts_app:resume_edit' %}">
+                    <i class="fas fa-file-alt"></i> رزومه من
+                </a>
+                {% endif %}
+                {% else %}
+                <a class="header-link" href="{% url 'accounts_app:user_login' %}">ورود</a>
+                <a class="header-link" href="{% url 'accounts_app:user_register' %}">ثبت نام</a>
+                {% endif %}
+            </li>
+        </ul>
+
+        {% if request.user.is_authenticated %}
+        <div class="not-pro">
+            <a href="{% url 'notifications_app:notifications_list' %}" class="nav-notif">
+                <i class="fa fa-bell"></i>
+                {% if request.user.is_authenticated %}
+                <span class="notif-badge" id="notif-badge" style="display:none;">0</span>
+                {% endif %}
+            </a>
+            <a href="{% url 'chat_app:chat_list' %}" class="nav-notif">
+                <i class="fa fa-comments"></i>
+                <span class="notif-badge chat-badge" id="chat-badge" style="display:none;">0</span>
+            </a>
+            <div class="header-profile-menu">
+                <input type="checkbox" name="profile" id="menu-toggle">
+                <label class="menu-btn" for="menu-toggle">پروفایل
+                    {% if request.user.is_authenticated %}
+                    {% if user.profile.avatar %}
+                    <img class="profile-menu-img-tag" src="{{ user.profile.avatar.url }}" alt="profile-img">
+                    {% else %}
+                    <img class="profile-menu-img-tag" src="{% static 'img/default.jpg' %}" alt="profile-img">
+                    {% endif %}
+                    {% else %}
+                    <img class="profile-menu-img-tag" src="{% static 'img/default.jpg' %}" alt="profile-img">
+                    {% endif %}
+                </label>
+                <div class="menu">
+                    <div class="menu-profile-img menu-link-item">
+                        <a href="{% url 'accounts_app:user_dashboard' %}">
+                            <i class="fas fa-user"></i>
+                            <span class="my-prof-link">داشبورد</span>
+                        </a>
+                    </div>
+                    <a href="{% url 'projects_app:projects_list' %}" class="menu-link-item">
+                        <i class="fas fa-diagram-project"></i> پروژه‌ها
+                    </a>
+                    <a href="#" class="menu-link-item">
+                        <i class="fas fa-tags"></i> دسته‌بندی‌ها
+                    </a>
+                    <a href="#" class="menu-link-item">
+                        <i class="fas fa-bookmark"></i> ذخیره‌شده‌ها
+                    </a>
+                    <a href="{% url 'accounts_app:edit_profile' %}" class="menu-link-item">
+                        <i class="fa fa-edit"></i> ویرایش اطلاعات
+                    </a>
+                    <a href="{% url 'accounts_app:user_logout' %}" class="menu-link-item exit">
+                        <i class="fas fa-sign-out-alt"></i> خروج
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <span class="error-login-header">
+            برای مشاهده پروفایل ابتدا وارد شوید
+        </span>
+        {% endif %}
+    </nav>
+
+
+    <script>
+        {% if request.user.is_authenticated %}
+        function updateChatBadge() {
+            fetch("{% url 'chat_app:unread_total' %}")
+                .then(r => r.json())
+                .then(data => {
+                    const badge = document.getElementById('chat-badge');
+                    if (badge) {
+                        if (data.count > 0) {
+                            badge.textContent = data.count > 99 ? '99+' : data.count;
+                            badge.style.display = 'flex';
+                        } else {
+                            badge.style.display = 'none';
+                        }
+                    }
+                })
+                .catch(() => { });
+        }
+        updateChatBadge();
+        setInterval(updateChatBadge, 15000);
+        {% endif %}
+    </script>
+</header>

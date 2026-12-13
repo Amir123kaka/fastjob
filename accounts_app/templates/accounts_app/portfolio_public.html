@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}نمونه‌کارهای {{ portfolio_user.username }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/portfolio.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="portfolio-wrapper">
+
+        <div class="portfolio-header">
+            <div>
+                <h1>نمونه‌کارهای {{ portfolio_user.get_full_name|default:portfolio_user.username }}</h1>
+                <p class="subtitle">{{ total_count }} نمونه‌کار</p>
+            </div>
+            {% if is_own %}
+            <a href="{% url 'accounts_app:portfolio_list' %}" class="btn btn-primary">
+                <i class="fa fa-pen"></i> مدیریت
+            </a>
+            {% endif %}
+        </div>
+
+        <div class="filters">
+            <a href="?" class="filter-btn {% if current_filter == 'all' %}active{% endif %}">همه</a>
+            <a href="?type=image" class="filter-btn {% if current_filter == 'image' %}active{% endif %}">
+                <i class="fa fa-image"></i> تصاویر
+            </a>
+            <a href="?type=video" class="filter-btn {% if current_filter == 'video' %}active{% endif %}">
+                <i class="fa fa-circle-thin"></i> ویدیوها
+            </a>
+            <a href="?type=link" class="filter-btn {% if current_filter == 'link' %}active{% endif %}">
+                <i class="fa fa-link"></i> لینک‌ها
+            </a>
+        </div>
+
+        {% if items %}
+        <div class="portfolio-grid">
+            {% for item in items %}
+            <div class="portfolio-card {% if item.is_featured %}featured{% endif %}">
+                {% if item.is_featured %}
+                <span class="featured-badge"><i class="fa fa-star"></i> شاخص</span>
+                {% endif %}
+
+                <div class="card-media">
+                    {% if item.item_type == 'image' and item.file %}
+                    <img src="{{ item.file.url }}" alt="{{ item.title }}">
+                    {% elif item.item_type == 'video' and item.file %}
+                    <video controls preload="metadata" {% if item.thumbnail %}poster="{{ item.thumbnail.url }}" {% endif%}>
+                        <source src="{{ item.file.url }}">
+                    </video>
+                    {% elif item.item_type == 'link' %}
+                    {% if item.thumbnail %}
+                    <img src="{{ item.thumbnail.url }}" alt="{{ item.title }}">
+                    {% else %}
+                    <div class="link-placeholder"><i class="fa fa-link"></i></div>
+                    {% endif %}
+                    {% endif %}
+                </div>
+
+                <div class="card-body">
+                    <h3>{{ item.title }}</h3>
+                    {% if item.description %}
+                    <p class="desc">{{ item.description|truncatechars:120 }}</p>
+                    {% endif %}
+                    {% if item.tags_list %}
+                    <div class="tags">
+                        {% for tag in item.tags_list %}<span class="tag">{{ tag }}</span>{% endfor %}
+                    </div>
+                    {% endif %}
+                    {% if item.item_type == 'link' and item.external_url %}
+                    <a href="{{ item.external_url }}" target="_blank" class="external-link">
+                        <i class="fa fa-arrow-up"></i> مشاهده پروژه
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fa fa-folder-open"></i>
+            <h3>نمونه‌کاری برای نمایش نیست</h3>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+{% endblock %}

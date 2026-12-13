@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}ویرایش پروفایل{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/edit_profile.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="profile-edit-wrapper">
+
+        <div class="page-header">
+            <h1>ویرایش پروفایل</h1>
+            <p>اطلاعات خودت رو کامل کن تا شانس همکاری بیشتری داشته باشی.</p>
+        </div>
+
+        <form method="post" enctype="multipart/form-data" class="edit-form" novalidate>
+            {% csrf_token %}
+
+            {% if messages %}
+            <div class="messages">
+                {% for msg in messages %}
+                <div class="alert alert-{{ msg.tags }}">
+                    {{ msg }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="avatar-section">
+                <div class="avatar-preview">
+                    {% if profile_form.instance.avatar %}
+                    <img id="avatar-img" src="{{ profile_form.instance.avatar.url }}" alt="avatar">
+                    {% else %}
+                    <div id="avatar-placeholder" class="avatar-placeholder">
+                        {{ request.user.username|first|upper }}
+                    </div>
+                    <img id="avatar-img" src="" alt="" style="display:none;">
+                    {% endif %}
+                    <label for="{{ profile_form.avatar.id_for_label }}" class="avatar-upload-btn">
+                        <i class="fa fa-camera"></i>
+                    </label>
+                </div>
+                <div class="avatar-hint">
+                    <h3>{{ request.user.username }}</h3>
+                    <p>{{ profile_form.instance.get_role_display|default:"کاربر" }}</p>
+                    <small>JPG یا PNG — حداکثر 100 مگابایت</small>
+                </div>
+                <div style="display:none;">
+                    {{ profile_form.avatar }}
+                </div>
+            </div>
+
+            {% if profile_form.avatar.errors %}
+            <div class="alert-error">{{ profile_form.avatar.errors.0 }}</div>
+            {% endif %}
+
+            <div class="form-section">
+                <h2 class="section-title">
+                    <i class="fa fa-person-booth"></i>
+                    اطلاعات پایه
+                </h2>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="{{ user_form.first_name.id_for_label }}">
+                            {{ user_form.first_name.label }}
+                        </label>
+                        {{ user_form.first_name }}
+                        {% if user_form.first_name.errors %}
+                        <span class="error-text">{{ user_form.first_name.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ user_form.last_name.id_for_label }}">
+                            {{ user_form.last_name.label }}
+                        </label>
+                        {{ user_form.last_name }}
+                        {% if user_form.last_name.errors %}
+                        <span class="error-text">{{ user_form.last_name.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="{{ user_form.email.id_for_label }}">
+                            {{ user_form.email.label }}
+                        </label>
+                        {{ user_form.email }}
+                        {% if user_form.email.errors %}
+                        <span class="error-text">{{ user_form.email.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ profile_form.phone_number.id_for_label }}">
+                            {{ profile_form.phone_number.label }}
+                        </label>
+                        {{ profile_form.phone_number }}
+                        {% if profile_form.phone_number.errors %}
+                        <span class="error-text">{{ profile_form.phone_number.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h2 class="section-title">
+                    نقش
+                </h2>
+
+                <div class="form-group">
+                    <label for="{{ profile_form.role.id_for_label }}">
+                        {{ profile_form.role.label }}
+                    </label>
+                    {{ profile_form.role }}
+                    <small class="help-text">
+                        کارفرما: پروژه ثبت می‌کنه — فریلنسر: پیشنهاد می‌ده — هر دو: هر دو کار
+                    </small>
+                    {% if profile_form.role.errors %}
+                    <span class="error-text">{{ profile_form.role.errors.0 }}</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h2 class="section-title">
+                    <i class="fa fa-file-text"></i>
+                    درباره من
+                </h2>
+
+                <div class="form-group">
+                    {{ profile_form.bio }}
+                    <div class="char-counter">
+                        <span id="bio-count">0</span> / 500
+                    </div>
+                    {% if profile_form.bio.errors %}
+                    <span class="error-text">{{ profile_form.bio.errors.0 }}</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h2 class="section-title">
+                    <i class="fa fa-toolbox"></i>
+                    مهارت‌ها
+                </h2>
+
+                <div class="skills-grid">
+                    {% for checkbox in profile_form.skills %}
+                    <label class="skill-chip">
+                        {{ checkbox.tag }}
+                        <span class="skill-name">{{ checkbox.choice_label }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+                {% if profile_form.skills.errors %}
+                <span class="error-text">{{ profile_form.skills.errors.0 }}</span>
+                {% endif %}
+            </div>
+
+            <div class="form-actions">
+                <a href="{% url 'accounts_app:user_dashboard' %}" class="btn btn-ghost">
+                    انصراف
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa fa-check-circle"></i>
+                    ذخیره تغییرات
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<script>
+    const avatarInput = document.getElementById('{{ profile_form.avatar.id_for_label }}');
+    const avatarImg = document.getElementById('avatar-img');
+    const avatarPlaceholder = document.getElementById('avatar-placeholder');
+
+    if (avatarInput && avatarImg) {
+        avatarInput.addEventListener('change', function (e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function (event) {
+                    avatarImg.src = event.target.result;
+                    avatarImg.style.display = 'block';
+                    if (avatarPlaceholder) avatarPlaceholder.style.display = 'none';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    }
+
+    const bioTextarea = document.getElementById('{{ profile_form.bio.id_for_label }}');
+    const bioCount = document.getElementById('bio-count');
+    if (bioTextarea && bioCount) {
+        const update = () => bioCount.textContent = bioTextarea.value.length;
+        bioTextarea.addEventListener('input', update);
+        update();
+    }
+</script>
+{% endblock %}

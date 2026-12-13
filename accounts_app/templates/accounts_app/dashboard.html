@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %} داشبورد کاربری شما {% endblock title %}
+
+{% block content %}
+
+{% block extra_css %}
+
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+
+{% endblock %}
+
+<div class="container">
+    <div class="dashboard">
+        <div class="header">
+            <div class="user-info">
+                <div class="avatar">
+                    {% if profile.avatar %}
+                    <img src="{{ profile.avatar.url }}" alt="{{ user.username }}">
+                    {% else %}
+                    <img src="{% static 'img/default.jpg' %}" alt="{{ user.username }}">
+                    {% endif %}
+                </div>
+                <div>
+                    <h2>{{ user.get_full_name|default:user.username }}</h2>
+                    <p style="color: #666;">{{ user.email }}</p>
+                    <span class="role-badge role-{{ profile.role }}">
+                        {{ profile.get_role_display }}
+                    </span>
+                </div>
+            </div>
+            <div>
+                <span
+                    class="badge {% if profile.is_identity_verified %}badge-success{% else %}badge-warning{% endif %}">
+                    {% if profile.is_identity_verified %}✓ تأیید شده{% else %}! تأیید نشده{% endif %}
+                </span>
+                <a href="{% url 'accounts_app:user_logout' %}" class="logout-btn">خروج</a>
+            </div>
+        </div>
+
+        <div class="cards">
+            <div class="card">
+                <h3>🎨 نمونه‌کارها</h3>
+                <p style="color: #666; margin-bottom: 12px;">نمونه‌کارهات رو نشون بده تا بیشتر دیده بشی.</p>
+                <a href="{% url 'accounts_app:portfolio_list' %}" class="btn btn-primary"
+                    style="display:inline-block;padding:10px 18px;background:linear-gradient(135deg,#7F9EF2,#A88CFA);color:white;border-radius:10px;text-decoration:none;">
+                    <i class="fa-solid fa-folder-open"></i>
+                    مدیریت نمونه‌کارها
+                </a>
+                <br>
+                <br>
+                <h3>📄 رزومه</h3>
+                <p style="color:#666; margin-bottom: 12px;">رزومه‌ات رو کامل کن.</p>
+                <a href="{% url 'accounts_app:resume_edit' %}" class="btn btn-primary">مدیریت رزومه</a>
+                <br>
+                <br>
+                <h3>📋 اطلاعات شخصی</h3>
+                <div class="info-item">
+                    <span class="label">نام کاربری</span>
+                    <span class="value">{{ user.username }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">ایمیل</span>
+                    <span class="value">{{ user.email }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">شماره تماس</span>
+                    <span class="value">{{ profile.phone_number }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">نقش</span>
+                    <span class="value">{{ profile.role }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">تاریخ عضویت</span>
+                    <span class="value">{{ profile.created_at|date:"Y/m/d" }}</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>📝 درباره من</h3>
+                {% if profile.bio %}
+                <p style="line-height: 1.8; color: #555;">{{ profile.bio }}</p>
+                {% else %}
+                <p style="color: #999;">هنوز بیوگرافی ثبت نشده است</p>
+                {% endif %}
+            </div>
+
+            <div class="card">
+                <h3>🎯 مهارت‌ها</h3>
+                {% if skills %}
+                <div style="margin-top: 10px;">
+                    {% for skill in skills %}
+                    <span class="skill-tag">#{{ skill.name }}</span>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p style="color: #999;">هیچ مهارتی ثبت نشده است</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="cards">
+            <div class="card">
+                <h3>📊 آمار</h3>
+                <div class="info-item">
+                    <span class="label">تعداد مهارت‌ها</span>
+                    <span class="value">{{ skills|length }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">وضعیت احراز</span>
+                    <span class="value">
+                        {% if profile.is_identity_verified %}
+                        ✅ تأیید شده
+                        {% else %}
+                        ❌ تأیید نشده
+                        {% endif %}
+                    </span>
+                </div>
+                <div class="info-item">
+                    <span class="label">آخرین بروزرسانی</span>
+                    <span class="value">{{ profile.updated_at|date:"Y/m/d H:i" }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock content %}

@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %} پیشنهادهای {{ project.title }} {% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/project_proposals.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="proposals-wrapper">
+        <div class="page-header">
+            <a href="{% url 'projects_app:project_detail' project.id %}" class="back-link">
+                <i class="bi bi-arrow-right"></i> بازگشت به پروژه
+            </a>
+            <h1>پیشنهادهای دریافتی</h1>
+            <p class="subtitle">پروژه: <strong>{{ project.title }}</strong></p>
+        </div>
+
+        <div class="filters">
+            <a href="?status=all" class="filter-btn {% if current_filter == 'all' %}active{% endif %}">
+                همه <span>{{ counts.all }}</span>
+            </a>
+            <a href="?status=pending" class="filter-btn {% if current_filter == 'pending' %}active{% endif %}">
+                در انتظار <span>{{ counts.pending }}</span>
+            </a>
+            <a href="?status=accepted" class="filter-btn {% if current_filter == 'accepted' %}active{% endif %}">
+                پذیرفته <span>{{ counts.accepted }}</span>
+            </a>
+            <a href="?status=rejected" class="filter-btn {% if current_filter == 'rejected' %}active{% endif %}">
+                رد شده <span>{{ counts.rejected }}</span>
+            </a>
+        </div>
+
+        {% if proposals %}
+        <div class="proposals-list">
+            {% for proposal in proposals %}
+            <div class="proposal-card status-{{ proposal.status }}">
+
+                <div class="card-header">
+                    <div class="freelancer-info">
+                        <div class="avatar">
+                            {{ proposal.freelancer.username|first|upper }}
+                        </div>
+                        <div>
+                            <h3>{{ proposal.freelancer.get_full_name|default:proposal.freelancer.username }}</h3>
+                            <span class="time">{{ proposal.created_at|naturaltime }}</span>
+                        </div>
+                    </div>
+                    <span class="status-badge status-{{ proposal.status }}">
+                        {{ proposal.get_status_display }}
+                    </span>
+                </div>
+
+                <div class="card-body">
+                    <div class="stats">
+                        <div class="stat">
+                            <i class="bi bi-cash-stack"></i>
+                            <span class="label">مبلغ پیشنهادی</span>
+                            <span class="value">{{ proposal.proposed_price|intcomma }} تومان</span>
+                        </div>
+                        <div class="stat">
+                            <i class="bi bi-clock-history"></i>
+                            <span class="label">زمان تحویل</span>
+                            <span class="value">{{ proposal.estimated_days }} روز</span>
+                        </div>
+                    </div>
+
+                    <div class="description">
+                        <h4>توضیحات:</h4>
+                        <p>{{ proposal.description|linebreaksbr }}</p>
+                    </div>
+
+                    {% if proposal.status == 'rejected' and proposal.reject_reason %}
+                    <div class="reject-reason">
+                        <strong>دلیل رد:</strong> {{ proposal.reject_reason }}
+                    </div>
+                    {% endif %}
+                </div>
+
+                {% if proposal.status == 'pending' %}
+                <div class="card-actions">
+                    <form method="post" action="{% url 'projects_app:reject_proposal' proposal.id %}"
+                        class="inline-form">
+                        {% csrf_token %}
+                        <input type="text" name="reason" placeholder="دلیل رد (اختیاری)" class="reason-input">
+                        <button type="submit" class="btn btn-reject">
+                            <i class="bi bi-x-circle"></i> رد
+                        </button>
+                    </form>
+
+                    <form method="post" action="{% url 'projects_app:accept_proposal' proposal.id %}"
+                        class="inline-form">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-accept"
+                            onclick="return confirm('آیا مطمئنید؟ با پذیرش این پیشنهاد، بقیه پیشنهادها خودکار رد می‌شوند.')">
+                            <i class="bi bi-check-circle"></i> پذیرش
+                        </button>
+                    </form>
+                </div>
+                {% endif %}
+
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="bi bi-inbox"></i>
+            <h3>هنوز پیشنهادی دریافت نشده</h3>
+            <p>وقتی فریلنسرها پیشنهاد بدن، اینجا نمایش داده می‌شه.</p>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+{% endblock %}

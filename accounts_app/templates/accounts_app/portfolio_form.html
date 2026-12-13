@@ -1,0 +1,352 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{% if is_edit %}ویرایش{% else %}افزودن{% endif %} نمونه‌کار{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/portfolio.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="portfolio-form-wrapper">
+
+        <div class="page-header">
+            <h1>{% if is_edit %}ویرایش{% else %}افزودن{% endif %} نمونه‌کار</h1>
+            <p>هر چی توضیح بهتر و تصویر باکیفیت‌تر بدی، تأثیر بیشتری داره.</p>
+        </div>
+
+        <form method="post" enctype="multipart/form-data" class="portfolio-form" novalidate>
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+            <div class="alert-error">
+                {% for err in form.non_field_errors %}<p>{{ err }}</p>{% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="form-group">
+                <label for="{{ form.title.id_for_label }}">
+                    <i class="fa-solid fa-font"></i> {{ form.title.label }}
+                </label>
+                {{ form.title }}
+                {% if form.title.errors %}<span class="error-text">{{ form.title.errors.0 }}</span>{% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.description.id_for_label }}">
+                    <i class="fa-solid fa-file-lines"></i> {{ form.description.label }}
+                </label>
+                {{ form.description }}
+                <div class="char-counter"><span id="desc-count">0</span> / 1000</div>
+                {% if form.description.errors %}<span class="error-text">{{ form.description.errors.0 }}</span>{% endif %}
+            </div>
+
+            <div class="form-group">
+                <label>
+                    <i class="fa-solid fa-list-check"></i> {{ form.item_type.label }}
+                </label>
+
+                <div class="hidden-radios">
+                    {{ form.item_type }}
+                </div>
+
+                <div class="type-selector" id="type-selector">
+                    <div class="type-card" data-value="image">
+                        <div class="type-content">
+                            <div class="type-icon"><i class="fa-solid fa-image"></i></div>
+                            <strong>تصویر</strong>
+                        </div>
+                    </div>
+                    <div class="type-card" data-value="video">
+                        <div class="type-content">
+                            <div class="type-icon"><i class="fa-solid fa-circle-play"></i></div>
+                            <strong>ویدیو</strong>
+                        </div>
+                    </div>
+                    <div class="type-card" data-value="link">
+                        <div class="type-content">
+                            <div class="type-icon"><i class="fa-solid fa-link"></i></div>
+                            <strong>لینک</strong>
+                        </div>
+                    </div>
+                </div>
+
+                {% if form.item_type.errors %}<span class="error-text">{{ form.item_type.errors.0 }}</span>{% endif %}
+            </div>
+
+            <div class="form-group" id="file-group">
+                <label>
+                    <i class="fa-solid fa-cloud-arrow-up"></i> فایل (تصویر یا ویدیو)
+                </label>
+
+                <label class="file-dropzone" id="file-dropzone" for="{{ form.file.id_for_label }}">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                    <p>فایل رو اینجا بکش یا <span>browse</span> کن</p>
+                    <small>تصویر حداکثر ۵۰MB — ویدیو حداکثر ۱۰۰MB</small>
+                    {{ form.file }}
+                </label>
+
+                <div id="file-preview" class="file-preview" style="display:none;">
+                    <button type="button" class="remove-file" id="remove-file-btn" title="حذف فایل">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                    <div id="file-preview-content"></div>
+                </div>
+
+                {% if form.file.errors %}<span class="error-text">{{ form.file.errors.0 }}</span>{% endif %}
+            </div>
+
+            <div class="form-group" id="link-group" style="display:none;">
+                <label for="{{ form.external_url.id_for_label }}">
+                    <i class="fa-solid fa-link"></i> {{ form.external_url.label }}
+                </label>
+                {{ form.external_url }}
+                {% if form.external_url.errors %}<span class="error-text">{{ form.external_url.errors.0 }}</span>{% endif %}
+            </div>
+
+            <div class="form-group" id="thumbnail-group">
+                <label>
+                    <i class="fa-solid fa-image"></i> تصویر شاخص
+                </label>
+
+                <label class="thumbnail-dropzone" id="thumbnail-dropzone" for="{{ form.thumbnail.id_for_label }}">
+                    <i class="fa-solid fa-image"></i>
+                    <p>یه تصویر شاخص انتخاب کن (اختیاری)</p>
+                    {{ form.thumbnail }}
+                </label>
+
+                <div id="thumbnail-preview" class="thumbnail-preview" style="display:none;">
+                    <button type="button" class="remove-file" id="remove-thumb-btn" title="حذف تصویر">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                    <div id="thumbnail-preview-content"></div>
+                </div>
+
+                <small class="help-text">برای ویدیو یا لینک، یه تصویر شاخص بذار تا کارتت خوشگل‌تر بشه.</small>
+                {% if form.thumbnail.errors %}<span class="error-text">{{ form.thumbnail.errors.0 }}</span>{% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.tags.id_for_label }}">
+                    <i class="fa-solid fa-tags"></i> {{ form.tags.label }}
+                </label>
+                {{ form.tags }}
+                <small class="help-text">با کاما جدا کن: Django, Python, API</small>
+                <div id="tags-preview" class="tags-preview"></div>
+                {% if form.tags.errors %}<span class="error-text">{{ form.tags.errors.0 }}</span>{% endif %}
+            </div>
+
+            <div class="options-row">
+                <label class="checkbox-label">
+                    {{ form.is_featured }}
+                    <span class="checkbox-custom"></span>
+                    <span><i class="fa-solid fa-star"></i> {{ form.is_featured.label }}</span>
+                </label>
+
+                <label class="checkbox-label public">
+                    {{ form.is_public }}
+                    <span class="checkbox-custom"></span>
+                    <span><i class="fa-solid fa-eye"></i> {{ form.is_public.label }}</span>
+                </label>
+            </div>
+
+            <div class="form-actions">
+                <a href="{% url 'accounts_app:portfolio_list' %}" class="btn btn-ghost">انصراف</a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa-solid fa-circle-check"></i>
+                    {% if is_edit %}ذخیره تغییرات{% else %}افزودن{% endif %}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+
+        const desc = document.getElementById('{{ form.description.id_for_label }}');
+        const counter = document.getElementById('desc-count');
+        if (desc && counter) {
+            const update = () => counter.textContent = desc.value.length;
+            desc.addEventListener('input', update);
+            update();
+        }
+
+        const typeCards = document.querySelectorAll('.type-card');
+        const fileGroup = document.getElementById('file-group');
+        const linkGroup = document.getElementById('link-group');
+        const thumbnailGroup = document.getElementById('thumbnail-group');
+        const fileInput = document.getElementById('{{ form.file.id_for_label }}');
+
+        function selectType(val) {
+            const radio = document.querySelector('input[name="item_type"][value="' + val + '"]');
+            if (radio) radio.checked = true;
+
+            typeCards.forEach(c => c.classList.remove('selected'));
+            const activeCard = document.querySelector('.type-card[data-value="' + val + '"]');
+            if (activeCard) activeCard.classList.add('selected');
+
+            if (val === 'link') {
+                fileGroup.style.display = 'none';
+                linkGroup.style.display = 'block';
+            } else {
+                fileGroup.style.display = 'block';
+                linkGroup.style.display = 'none';
+            }
+
+            if (val === 'image') {
+                thumbnailGroup.style.display = 'none';
+            } else {
+                thumbnailGroup.style.display = 'block';
+            }
+
+            if (fileInput) {
+                if (val === 'image') fileInput.accept = 'image/*';
+                else if (val === 'video') fileInput.accept = 'video/*';
+                else fileInput.accept = '';
+            }
+        }
+
+        typeCards.forEach(card => {
+            card.addEventListener('click', function () {
+                const val = this.getAttribute('data-value');
+                selectType(val);
+            });
+        });
+
+        const initialRadio = document.querySelector('input[name="item_type"]:checked');
+        if (initialRadio) {
+            selectType(initialRadio.value);
+        } else {
+            selectType('image');
+        }
+
+        const fileDropzone = document.getElementById('file-dropzone');
+        const filePreview = document.getElementById('file-preview');
+        const filePreviewContent = document.getElementById('file-preview-content');
+        const removeFileBtn = document.getElementById('remove-file-btn');
+
+        function showFilePreview(file) {
+            if (!file) return;
+            const url = URL.createObjectURL(file);
+            filePreview.style.display = 'block';
+
+            if (file.type.startsWith('image/')) {
+                filePreviewContent.innerHTML = '<img src="' + url + '" alt="preview">';
+            } else if (file.type.startsWith('video/')) {
+                filePreviewContent.innerHTML = '<video src="' + url + '" controls></video>';
+            } else {
+                filePreviewContent.innerHTML = '<p style="padding:14px;">' + file.name + '</p>';
+            }
+            fileDropzone.style.display = 'none';
+        }
+
+        if (fileInput) {
+            fileInput.addEventListener('change', (e) => {
+                showFilePreview(e.target.files[0]);
+            });
+        }
+
+        if (removeFileBtn) {
+            removeFileBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                fileInput.value = '';
+                filePreview.style.display = 'none';
+                filePreviewContent.innerHTML = '';
+                fileDropzone.style.display = 'block';
+            });
+        }
+
+        if (fileDropzone) {
+            ['dragenter', 'dragover'].forEach(evt => {
+                fileDropzone.addEventListener(evt, (e) => {
+                    e.preventDefault();
+                    fileDropzone.classList.add('dragover');
+                });
+            });
+            ['dragleave', 'drop'].forEach(evt => {
+                fileDropzone.addEventListener(evt, (e) => {
+                    e.preventDefault();
+                    fileDropzone.classList.remove('dragover');
+                });
+            });
+            fileDropzone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                const files = e.dataTransfer.files;
+                if (files.length && fileInput) {
+                    fileInput.files = files;
+                    showFilePreview(files[0]);
+                }
+            });
+        }
+
+        const thumbInput = document.getElementById('{{ form.thumbnail.id_for_label }}');
+        const thumbDropzone = document.getElementById('thumbnail-dropzone');
+        const thumbPreview = document.getElementById('thumbnail-preview');
+        const thumbPreviewContent = document.getElementById('thumbnail-preview-content');
+        const removeThumbBtn = document.getElementById('remove-thumb-btn');
+
+        function showThumbPreview(file) {
+            if (!file) return;
+            const url = URL.createObjectURL(file);
+            thumbPreview.style.display = 'block';
+            thumbPreviewContent.innerHTML = '<img src="' + url + '" alt="thumb">';
+            thumbDropzone.style.display = 'none';
+        }
+
+        if (thumbInput) {
+            thumbInput.addEventListener('change', (e) => {
+                showThumbPreview(e.target.files[0]);
+            });
+        }
+
+        if (removeThumbBtn) {
+            removeThumbBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                thumbInput.value = '';
+                thumbPreview.style.display = 'none';
+                thumbPreviewContent.innerHTML = '';
+                thumbDropzone.style.display = 'block';
+            });
+        }
+
+        if (thumbDropzone) {
+            ['dragenter', 'dragover'].forEach(evt => {
+                thumbDropzone.addEventListener(evt, (e) => {
+                    e.preventDefault();
+                    thumbDropzone.classList.add('dragover');
+                });
+            });
+            ['dragleave', 'drop'].forEach(evt => {
+                thumbDropzone.addEventListener(evt, (e) => {
+                    e.preventDefault();
+                    thumbDropzone.classList.remove('dragover');
+                });
+            });
+            thumbDropzone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                const files = e.dataTransfer.files;
+                if (files.length && thumbInput) {
+                    thumbInput.files = files;
+                    showThumbPreview(files[0]);
+                }
+            });
+        }
+
+        const tagsInput = document.getElementById('{{ form.tags.id_for_label }}');
+        const tagsPreview = document.getElementById('tags-preview');
+        if (tagsInput && tagsPreview) {
+            const updateTags = () => {
+                const tags = tagsInput.value.split(',').map(t => t.trim()).filter(Boolean);
+                tagsPreview.innerHTML = tags.map(t => '<span class="tag">' + t + '</span>').join('');
+            };
+            tagsInput.addEventListener('input', updateTags);
+            updateTags();
+        }
+
+    });
+</script>
+{% endblock %}

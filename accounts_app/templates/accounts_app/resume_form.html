@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/resume.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="resume-form-wrapper">
+
+        <div class="page-header">
+            <h1>{{ title }}</h1>
+        </div>
+
+        <form method="post" class="resume-form" novalidate>
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+            <div class="alert-error">
+                {% for err in form.non_field_errors %}<p>{{ err }}</p>{% endfor %}
+            </div>
+            {% endif %}
+
+            {% for field in form %}
+            {% if field.name == 'is_current' %}
+            <div class="form-group">
+                <label class="checkbox-label">
+                    {{ field }}
+                    <span class="checkbox-custom"></span>
+                    <span>{{ field.label }}</span>
+                </label>
+            </div>
+            {% else %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}<span class="error-text">{{ field.errors.0 }}</span>{% endif %}
+            </div>
+            {% endif %}
+            {% endfor %}
+
+            <div class="form-actions">
+                <a href="{% url 'accounts_app:resume_edit' %}" class="btn btn-ghost">انصراف</a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa-solid fa-circle-check"></i>
+                    ذخیره
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
